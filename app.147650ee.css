@@ -801,4 +801,5 @@ summary.more::after{content:"";flex:none;width:8px;height:8px;margin:-4px 0 0 10
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 :root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0;bottom:max(12px,env(safe-area-inset-bottom))}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);overscroll-behavior:none}
-.steps{margin:0;padding-left:22px;display:grid;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}.steps li{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center}
+.gi{width:48px;height:48px;border-radius:14px;background:var(--act);color:var(--onact);display:grid;place-items:center}.gi svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.gi circle[r=".9"]{fill:currentColor}

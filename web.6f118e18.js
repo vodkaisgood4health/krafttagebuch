@@ -1,7 +1,9 @@
 // Fassung für die eigene Webadresse: Home-Bildschirm, Start ohne Internet, Daten möglichst dauerhaft behalten
 self.KTB = (() => {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1, android = /Android/.test(ua);
-  const k = {v:"5a92834b", ios, phone:ios||android, app:matchMedia("(display-mode:standalone)").matches||navigator.standalone===true, ask:null,
+  // Nummer der iOS-Fassung steht nur in Safari verlässlich bei "Version/". Chrome meldet sie unter "OS"
+  const ver = +(ua.match(/Version\/(\d+)/)||ua.match(/OS (\d+)_/)||[0,18])[1], chrome = /CriOS/.test(ua), other = /FxiOS|EdgiOS|DuckDuckGo/.test(ua);
+  const k = {v:"d9022f33", ios:ios&&ver, chrome, inapp:ios&&!chrome&&!other&&!/Version\/\d+.*Safari\//.test(ua), phone:ios||android, app:matchMedia("(display-mode:standalone)").matches||navigator.standalone===true, ask:null,
     dev:(ios?"iPhone oder iPad":android?"Android":"Computer")+(ios||android?matchMedia("(display-mode:standalone)").matches||navigator.standalone===true?", als App":", im Browser":""),
     async install() { const e = k.ask; k.ask = null; if (!e) return; await e.prompt(); if ((await e.userChoice).outcome==="accepted") k.app = true; }};
   addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); if (!ios) k.ask = e; });
