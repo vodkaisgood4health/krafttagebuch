@@ -51,22 +51,36 @@ vec3 night(vec2 u,vec2 p){float hz=.735,H=R.y/R.x;vec3 c=mix(vec3(.075,.150,.205
   float lit=ss(.30,.80,ns(vec2(x*.75-T*.12,f*4.+T*.07)));float fr=.6+.4*ns(vec2(x*5.,dd*160.+T*.4));w+=vec3(.12,.74,.78)*exp(-dd*(210.-120.*z))*(.10+.62*lit)*(.72+.35*G+.9*K);w+=vec3(.03,.30,.36)*exp(-dd*(46.-22.*z))*lit*fr*(.50+.35*G+.5*K);
   float path=ss(.05+.16*z,.0,abs(p.x-m.x+.03*sin(dd*60.+f)));float gl=ss(.50,.95,ns(vec2(p.x*(20.-9.*z)+f*3.+.8*sin(u.y*40.),u.y*(300.-150.*z)+T*.55)));w+=vec3(.62,.72,.70)*path*path*(gl*(.38-.13*z)+.05)*(.6+.5*G);w=min(w,vec3(.36,.485,.505)*(1.+.7*K));c=mix(c,w,in_);}
  return c;}`},
-regen:{s:1,v:1,c:`
-vec3 bgN(vec2 u){vec3 c=mix(vec3(.075,.070,.105),vec3(.030,.042,.075),u.y);for(int i=0;i<15;i++){float f=float(i);vec2 o=vec2(h1(f+.3),.06+.72*h1(f+4.7));float r=.045+.075*h1(f+9.1);vec2 d=(u-o)*vec2(1.,R.y/R.x);float b=ss(r,r*.62,length(d));float fl=.75+.25*sin(T*.3*(1.+h1(f))+f*3.);
- float k=h1(f+2.2);vec3 t=k<.42?vec3(1.,.62,.26):k<.62?vec3(.95,.26,.24):k<.84?vec3(.42,.66,1.):vec3(.35,.85,.68);c+=t*b*.20*fl;}return c;}
-vec3 bgD(vec2 u){vec3 c=mix(vec3(.70,.745,.755),vec3(.90,.915,.92),ss(.15,.95,u.y));float a=fbm(vec2(u.x*3.,1.3))*.22+.30;c=mix(c,vec3(.56,.64,.62),ss(a+.10,a-.10,u.y)*.55);a=fbm(vec2(u.x*4.+7.,4.3))*.18+.10;c=mix(c,vec3(.46,.55,.53),ss(a+.08,a-.08,u.y)*.55);
- for(int i=0;i<4;i++){float f=float(i);vec2 d=(u-vec2(h1(f+1.),.16+.15*h1(f+6.)))*vec2(1.,R.y/R.x);c+=vec3(.26,.20,.08)*ss(.06,.03,length(d));}return c;}
-// Laufende Tropfen in Spalten, dazu stehende kleine Tropfen; Ergebnis: Ablenkung xy, Nässe z
-vec3 layer(vec2 p,float n,float t,float sd){vec2 a=vec2(1.,.26);vec2 g=p*n;float col=floor(g.x);g.y+=t*(.35+.5*h1(col+sd))*1.0+h1(col*3.1+sd)*20.;g.y*=a.y;vec2 id=vec2(col,floor(g.y));vec2 q=vec2(fract(g.x)-.5,fract(g.y)-.5);vec2 r=h22(id+sd);
- if(r.x>.62)return vec3(0.);float tt=fract(t*.10*(1.+r.y)+r.x*7.);float y=.36*(ss(.0,.82,tt)*-1.+ss(.84,1.,tt))*2.*.5+.06;y=-y;float wob=(r.y-.5)*.5+.07*sin(p.y*n*1.7+r.x*30.);vec2 d=(q-vec2(wob,-y+.0))/vec2(1.,a.y);float rad=.13+.10*r.y;float dr=ss(rad,rad*.35,length(d*vec2(1.,d.y>0.?.72:1.)));
- float tr=ss(-.02,.06,q.y+y)*ss(.5,.1,q.y);float tw=ss(rad*.72,rad*.2,abs(q.x-wob))*tr;float be=fract(g.y*9.+r.x*5.)-.5;float bd=ss(.10,.03,length(vec2(q.x-wob-.04*sin(id.y+floor(g.y*9.)*4.),be*.42)))*tr;
- vec2 of=d*dr/rad+vec2(q.x-wob,be*.4)*bd*7.;return vec3(of,clamp(dr+bd+.35*tw,0.,1.));}
-vec3 stat(vec2 p,float n){vec2 g=p*n,id=floor(g),r=h22(id);vec2 q=fract(g)-.5-(r-.5)*.8;float life=fract(T*.03*(1.+r.y)+r.x*9.);float rad=.12+.26*r.x*r.x;float d=ss(rad,rad*.3,length(q))*ss(0.,.1,life)*ss(1.,.55,life)*step(.52,r.y);return vec3(q/rad*d,d);}
-vec3 rain(vec2 u,vec2 p,float dk){vec3 a=layer(p,5.,T*.7,1.),b=layer(p+.37,8.5,T*.6,17.),s=stat(mat2(.83,.56,-.56,.83)*p,15.),z=stat(mat2(.31,.95,-.95,.31)*p+.21,31.)*.8;vec3 d=a+b*.8+s*.8+z*.5;d.z*=1.-.55*G;float wet=clamp(d.z,0.,1.);vec2 v=u-d.xy*.16*vec2(1.,.6);
- vec3 blur=dk>.5?bgN(u)*(.80+.18*G)+.012:bgD(u)*.94+.05;vec3 cl=dk>.5?bgN(v)*1.35+.03:bgD(v)*1.02;float rim=clamp(d.y*.8-d.x*.45,0.,1.);
- vec3 c=mix(blur,cl,ss(.05,.5,wet));if(dk>.5)c+=vec3(.55,.62,.75)*pow(rim,2.)*wet*.60;else{c+=vec3(.30)*rim*wet;c-=vec3(.16,.14,.13)*clamp(-d.y*.8+d.x*.3,0.,1.)*wet;}return c*(1.+.18*K);}
-vec3 night(vec2 u,vec2 p){return rain(u,p,1.);}
-vec3 day(vec2 u,vec2 p){return rain(u,p,0.);}`},
+regen:{s:.86,v:1,c:`
+// Lichter der Stadt hinter beschlagenem Glas; b: 1 unscharf durch den Beschlag, 0 klar durch einen Tropfen
+vec3 bgN(vec2 u,float b){float H=R.y/R.x;vec3 c=mix(vec3(.085,.070,.092),vec3(.022,.032,.062),ss(-.05,.80,u.y));c+=vec3(.12,.062,.030)*exp(-pow((u.y-.18)*4.6,2.))*.75;
+ for(int i=0;i<13;i++){float f=float(i),a=h1(f+4.7),r=.040+.060*h1(f+9.1);float x=fract(h1(f+.3)+(i<4?T*.0035*(f<2.?1.:-1.):0.))*1.3-.15;vec2 o=vec2(x,i<4?.13+.035*f:.10+.62*a*a);float l=length((u-o)*vec2(1.,H))/r;
+  float m=ss(1.+.24*b,1.-.40*b-.08,l)*(.80+.30*ss(.45,.95,l)*(1.-b*.5))+.16*exp(-l*l*.55);float k=h1(f+2.2);vec3 t=k<.50?vec3(1.,.60,.25):k<.64?vec3(.96,.27,.22):k<.86?vec3(.40,.60,.96):vec3(.98,.84,.62);c+=t*m*(.13+.10*h1(f+6.))*(.88+.12*sin(T*.22*(1.+a)+f*3.));}return c;}
+vec3 bgD(vec2 u,float b){vec3 c=mix(vec3(.775,.815,.825),vec3(.925,.938,.942),ss(.25,1.,u.y));float e=.05+.11*b;
+ for(int i=0;i<3;i++){float f=float(i),x=u.x*(2.2+f*1.1)+f*7.3;float y=.47-.145*f+.17*(ns(vec2(x,f))-.5)+.05*(ns(vec2(x*3.7,f+4.))-.5);c=mix(c,mix(vec3(.70,.765,.765),vec3(.47,.565,.550),f*.5),ss(y+e,y-e,u.y)*.72);}
+ for(int i=0;i<3;i++){float f=float(i);vec2 d=(u-vec2(.20+.31*f+.06*sin(f*5.),.20+.05*sin(f*4.+1.)))*vec2(1.,R.y/R.x);c+=vec3(.25,.175,.055)*exp(-dot(d,d)*mix(620.,150.,b))*(.8+.2*sin(T*.2+f*2.));}return c;}
+// Ein Tropfen: Neigung der Oberfläche xy, Deckung z, Abstand zum Rand w
+vec4 drop(vec2 d,float r){float l=length(d)/r;return vec4(d/r,ss(1.,.82,l),l);}
+// Laufende Tropfen: jeder rinnt einmal von oben nach unten, stockt, rutscht weiter. Die Spur und ihre Perlen bleiben am Glas stehen und trocknen
+void run(vec2 p,float n,float t,float sd,inout vec4 o,inout float film){float H=R.y/R.x,g=p.x*n,c=floor(g),fx=fract(g)-.5,yd=H-p.y;
+ for(int j=0;j<2;j++){float fj=float(j),ph=t/mix(26.,50.,h1(c*1.7+sd))+h1(c*3.1+sd)+fj*.5,k=floor(ph),tt=ph-k,r1=h1(c*7.3+k*3.7+sd+fj*5.1),r2=h1(c*2.9+k*5.3+sd+fj*9.7);if(r1>.72)continue;
+  float m=6.283*(3.+floor(r1*6.)),hy=(tt-.90*sin(m*tt+r2*6.)/m)*(H+1.05)-.12,rad=.105+.105*r2*r2,fade=ss(1.,.93,tt);
+  float cx=(r2-.5)*.34+.075*sin(yd*4.3+r1*40.)+.030*sin(yd*11.+r2*40.),dx=fx-cx,dy=(yd-hy)*n;
+  vec4 q=drop(vec2(dx,dy*(dy<0.?.60:.98)),rad*(1.-.10*ss(0.,-rad*2.,dy)));if(q.z>o.z)o=q;
+  float s=hy-yd;if(s>0.){float dry=exp(-s*2.4)*fade,w=rad*(.34+.42*exp(-s*9.)),e=abs(dx)/w;float fl=ss(1.,.55,e)*ss(0.,.05,s)*dry;film=max(film,fl);
+   float by=yd*n*2.1,id=floor(by),h=h1(id*1.3+r1*77.),yb=(id+.5+.36*(h-.5))/(n*2.1),sb=hy-yb;float br=rad*(.20+.30*h1(id*2.7+r2*55.))*ss(.03,.13,sb)*(.35+.65*exp(-sb*1.6))*ss(1.,.90,tt);
+   if(h>.30&&br>.008){vec4 z=drop(vec2(dx+.05*(h-.65),(yd-yb)*n*.88),br);if(z.z>o.z)o=z;}}}}
+// Stehende Tropfen: wachsen langsam, trocknen, entstehen woanders neu. Ein laufender Tropfen wischt sie weg
+void still_(vec2 p,float n,float sd,float am,float clear,inout vec4 o){vec2 g=p*n,id=floor(g);float a=h2(id+sd),ph=T*mix(.012,.026,a)+a*17.,k=floor(ph),l=ph-k;vec2 r=h22(id+sd+k*1.37);if(h2(id+k*2.1+sd+3.)>am)return;
+ float rad=(.10+.20*r.x*r.x)*(.35+.65*ss(0.,.55,l))*ss(1.,.80,l)*ss(0.,.05,l)*clear;if(rad<.012)return;vec2 d=fract(g)-.5-(r-.5)*.32;float an=atan(d.y,d.x+1e-5);vec4 q=drop(vec2(d.x,-d.y),rad*(1.+.09*sin(an*2.+r.y*6.)+.05*sin(an*3.+r.x*9.)));if(q.z>o.z)o=q;}
+vec3 rain(vec2 u,vec2 p){vec4 o=vec4(0.);float film=0.;run(p,4.3,T,1.,o,film);run(p+vec2(.31,0.),7.6,T*.86,17.,o,film);float cl=1.-ss(.05,.45,film),am=.74-.34*G;
+ still_(mat2(.83,.56,-.56,.83)*p,11.,3.,am*.55,1.,o);still_(mat2(.31,.95,-.95,.31)*p+.21,21.,8.,am*.62,1.,o);still_(mat2(.95,-.31,.31,.95)*p+.47,38.,5.,am*.50,cl,o);
+ float b=1.-.55*film-.25*G;vec3 c;vec2 nn=vec2(o.x,-o.y),v=clamp(u-nn*vec2(.20,.17),vec2(-.1),vec2(1.1));float rim=ss(.55,1.,o.w),sp=ss(.34,.10,length(o.xy-vec2(-.34,-.40))),lo=ss(.35,.95,o.y)*ss(1.02,.80,o.w);
+ if(D>.5){c=bgN(u,b)*(.92-.05*film)+.010*(1.-film);if(o.z>0.){vec3 q=bgN(v,0.)*1.45+.018;q*=1.-.50*rim;q+=vec3(.34,.38,.46)*sp*.62+vec3(.24,.22,.24)*lo*.42;c=mix(c,q,o.z);}}
+ else{c=bgD(u,b);c=mix(c,c*.965+.040,1.-film);if(o.z>0.){vec3 q=bgD(vec2(v.x,u.y+(u.y-v.y)*-1.),0.);q=mix(q,mix(vec3(.60,.68,.69),vec3(.97,.98,.98),ss(-.75,.80,o.y)),.55);q*=1.-.20*rim*(1.-lo);q+=.24*sp+.07*lo;c=mix(c,q,o.z*.78);}}
+ return c*(1.+.16*K);}
+vec3 night(vec2 u,vec2 p){return rain(u,p);}
+vec3 day(vec2 u,vec2 p){return rain(u,p);}`},
 glut:{s:.6,v:1,c:`
 float emb(vec2 p,float n,float v,float sd,float sz){vec2 g=p*n;g.y-=T*v;g.x+=.35*sin(g.y*.9+T*.4+sd);vec2 id=floor(g),r=h22(id+sd);vec2 q=fract(g)-.5-(r-.5)*.6;float s=sz*(.4+r.x);return step(.62-.30*K,r.y)*(ss(s,s*.2,length(q))+.35*exp(-length(q)*9.))*(.55+.45*sin(T*(3.+5.*r.x)+r.y*40.));}
 vec3 night(vec2 u,vec2 p){vec3 c=mix(vec3(.085,.040,.030),vec3(.030,.022,.022),ss(0.,.7,u.y));float n=fbm(p*vec2(3.2,2.2)+vec2(.3*sin(T*.2),-T*.42));float f=ss(.62,-.05,u.y+.45*(1.-n)-.10*K);c+=vec3(.80,.20,.03)*f*f*(.42+.38*G)+vec3(.9,.5,.12)*pow(f,5.)*(.30+.45*G);
