@@ -797,6 +797,11 @@ summary.more::after{content:"";flex:none;width:8px;height:8px;margin:-4px 0 0 10
 :root,[data-look]{--lift:var(--data);--lift2:var(--ondata)}
 .barbell text.cap{fill:var(--ink)!important}
 .chk{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;min-height:46px;cursor:pointer}.chk input{width:24px;height:24px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--data)}
+/* Schnelles Tippen darf nie hineinzoomen. Mit zwei Fingern vergrößern bleibt möglich */
+*{touch-action:manipulation}.grip,.grip *{touch-action:none}.chart,.chart *{touch-action:pan-y}button,summary,nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Übungsauswahl: nur die Liste rollt, Kopf, Suche und Knopf stehen fest */
+dialog.pk[open]{display:flex;flex-direction:column;height:90%;overflow:hidden;padding-bottom:0}dialog.pk>*{flex:none}dialog.pk .hd{position:static}dialog.pk>#plist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;margin-inline:calc(-1*var(--g));padding-inline:var(--g)}.pfoot{padding:10px 0 calc(16px + env(safe-area-inset-bottom));margin-top:-16px}
+@media(max-height:520px){dialog.pk[open]{overflow-y:auto;height:auto}dialog.pk>#plist{flex:none;overflow:visible}.pfoot{margin-top:0}}
 /* Platz für die Bedienleiste des Handys am unteren Rand */
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 :root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0;bottom:max(12px,env(safe-area-inset-bottom))}
