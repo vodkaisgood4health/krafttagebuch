@@ -12,7 +12,7 @@ const Store = (() => {
     const same = (x,y) => x.length===y.length&&x.every((e,i)=>e.id===y[i].id&&e.sets.length===y[i].sets.length), M = same(b.ex,m.ex), T = same(b.ex,t.ex);
     const flat = (x,y,z) => { const o = {}; for (const k of new Set([...Object.keys(y),...Object.keys(z)])) if (k!=="ex"&&k!=="sets") { const v = pick(x[k],y[k],z[k]); if (v!==undefined) o[k] = v; } return o; };
     if (!M||!T) { // Aufbau geändert: der neue Aufbau gilt, abgehakte Sätze des anderen Fensters wandern mit
-      const own = M?t:m, oth = M?m:t; return {...flat(b,m,t),ex:own.ex.map(e=>{ const x = oth.ex.find(q=>q.id===e.id); return x&&x.sets.length===e.sets.length?{...e,sets:e.sets.map((s,i)=>x.sets[i].done&&!s.done?x.sets[i]:s)}:e; })}; }
+      const own = M?t:m, oth = M?m:t; return {...flat(b,m,t),ex:own.ex.map((e,j)=>{ const x = oth.ex.filter(q=>q.id===e.id)[own.ex.slice(0,j).filter(q=>q.id===e.id).length]; return x&&x.sets.length===e.sets.length?{...e,sets:e.sets.map((s,i)=>x.sets[i].done&&!s.done?x.sets[i]:s)}:e; })}; }
     return {...flat(b,m,t),ex:m.ex.map((e,i)=>({...flat(b.ex[i],e,t.ex[i]),sets:e.sets.map((s,j)=>pick(b.ex[i].sets[j],s,t.ex[i].sets[j]))}))}; };
   const over = o => { try { return !!JSON.parse(localStorage.getItem(KEY)||"{}").docs?.["s-"+o.start]; } catch { return false; } };
   // Hat ein anderes Fenster inzwischen ein neueres Training begonnen, gilt dieses. Ein alter Stand darf es nie überschreiben

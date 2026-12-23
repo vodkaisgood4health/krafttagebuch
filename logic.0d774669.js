@@ -19,6 +19,8 @@ const memo = fn => { const W = new WeakMap(); return (list,key,...a) => { let m 
 const seriesM = memo((s,ex)=>seriesOf(s,ex)), series = (sessions,ex) => seriesM(sessions,ex.id+ex.kind,ex);
 // Leichte Einheiten (Entlastungswoche, leichter Tag) sagen nichts über die Kraft: Vorschlag und Trend rechnen ohne sie
 const normalM = memo(L=>L.some(s=>s.ex.some(e=>e.light))?L.map(s=>s.ex.some(e=>e.light)?{...s,ex:s.ex.filter(e=>!e.light)}:s):L), normal = L => normalM(L,"n");
+// Verlauf nur des n-ten Eintrags einer Übung, die mehrmals am Tag steht
+const seriesNM = memo((s,ex,n)=>seriesOf(s.map(o=>({...o,ex:o.ex.filter(e=>e.id===ex.id).slice(n,n+1)})),ex)), seriesN = (sessions,ex,n) => n==null?series(sessions,ex):seriesNM(sessions,ex.id+ex.kind+"#"+n,ex,n);
 function seriesOf(sessions, ex) {
   const out = [];
   for (const s of [...sessions].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.start||0)-(b.start||0))) {
@@ -38,6 +40,13 @@ function seriesOf(sessions, ex) {
   return out;
 }
 
+// Eigener Bereich je Satz: rg = [{lo,hi},…]. lo und hi der Übung bleiben kleinster und größter Wert, damit alles andere weiter damit rechnen kann
+const rgOf = c => c?.rg?.length&&c.sets>1?Array.from({length:c.sets},(_,i)=>c.rg[Math.min(i,c.rg.length-1)]):null;
+const setCfg = (c,i) => { const R = rgOf(c); return R?{...c,...R[Math.min(i,R.length-1)]}:c; };
+const setRg = (c,R) => { c.rg = R.map(x=>({lo:x.lo,hi:x.hi})); c.lo = Math.min(...R.map(x=>x.lo)); c.hi = Math.max(...R.map(x=>x.hi)); return c; };
+const rgTxt = (R,sep=", dann ") => R.reduce((L,x)=>{ const l = L.at(-1); if (l&&l.lo===x.lo&&l.hi===x.hi) l.n++; else L.push({n:1,...x}); return L; },[]).map(x=>`${x.n} × ${x.lo===x.hi?x.lo:x.lo+" bis "+x.hi}`).join(sep);
+// Gewicht aus Satz k auf den Bereich von Satz j umrechnen (gleiches geschätztes Maximum)
+const rgScale = (c,k,j) => { const R = rgOf(c); if (!R) return 1; const p = i => 1+(R[Math.min(i,R.length-1)].lo+(c.rir??2))/30; return p(k)/p(j); };
 // Doppelte Progression: erst Wiederholungen, dann Gewicht. Immer mit Begründung.
 function suggest(cfg, ex, hist, today, light) {
   const step = cfg.inc || STEP[ex.kind], n = cfg.sets, bw = ex.kind==="bw";
@@ -111,19 +120,23 @@ function alternatives(ex, all, skip) {
    L ist ein Tag im Plan oder ein laufendes Training, dort stehen die Angaben in cfg. */
 const linkOf = x => x.cfg||x;
 function groupOf(L,i) { let a = i, b = i; while (a>0&&linkOf(L[a-1]).ss) a--; while (L[b+1]&&linkOf(L[b]).ss) b++; return {a,b,n:b-a+1,sp:b>a?+linkOf(L[a]).sp||0:0}; }
-const groupKeys = L => { let g = 0; return new Map(L.map((x,i)=>[x.id,linkOf(x).ss&&L[i+1]?g:g++])); };
+// Dieselbe Übung darf mehrmals am Tag stehen: Gruppen hängen deshalb am Eintrag, nicht an der Übung. exKey benennt einen Eintrag („bench“, „bench#1“)
+const nthOf = (L,i) => L.slice(0,i).filter(x=>x.id===L[i].id).length, exKey = (L,i) => { const n = nthOf(L,i); return L[i].id+(n?"#"+n:""); }, byKey = (L,k) => { const [id,n] = String(k).split("#"); return L.filter(x=>x.id===id)[+n||0]; };
+// Der wievielte Eintrag derselben Übung ist das? null, wenn sie nur einmal vorkommt
+const occOf = (L,i) => L.filter(x=>x.id===L[i].id).length>1?nthOf(L,i):null;
+const groupKeys = L => { let g = 0; return new Map(L.map((x,i)=>[x,linkOf(x).ss&&L[i+1]?g:g++])); };
 // Nach Verschieben, Löschen oder Einfügen: nur Nachbarn derselben Gruppe bleiben verbunden
 function regroup(L,G) {
-  const same = (x,y) => !!x&&!!y&&G.has(x.id)&&G.get(x.id)===G.get(y.id);
+  const same = (x,y) => !!x&&!!y&&G.has(x)&&G.get(x)===G.get(y);
   L.forEach((x,i)=>{ const c = linkOf(x); if (same(x,L[i+1])) c.ss = "1"; else delete c.ss; if (!same(x,L[i+1])&&!same(L[i-1],x)) delete c.sp; });
   return L;
 }
 function combine(L,ids,sp) { // Übungen in dieser Reihenfolge verbinden, an der Stelle der ersten
-  const G = groupKeys(L), sel = ids.map(id=>L.find(x=>x.id===id)).filter(Boolean), rest = L.filter(x=>!sel.includes(x)); let at = L.slice(0,Math.min(...sel.map(x=>L.indexOf(x)))).length;
-  while (at>0&&at<rest.length&&G.get(rest[at-1].id)===G.get(rest[at].id)) at++;
-  sel.forEach(x=>{ G.set(x.id,"neu"); if (sp) linkOf(x).sp = sp; else delete linkOf(x).sp; }); rest.splice(at,0,...sel); L.splice(0,L.length,...rest); return regroup(L,G);
+  const G = groupKeys(L), sel = ids.map(id=>byKey(L,id)).filter(Boolean), rest = L.filter(x=>!sel.includes(x)); let at = L.slice(0,Math.min(...sel.map(x=>L.indexOf(x)))).length;
+  while (at>0&&at<rest.length&&G.get(rest[at-1])===G.get(rest[at])) at++;
+  sel.forEach(x=>{ G.set(x,"neu"); if (sp) linkOf(x).sp = sp; else delete linkOf(x).sp; }); rest.splice(at,0,...sel); L.splice(0,L.length,...rest); return regroup(L,G);
 }
-function separate(L,ids) { const G = groupKeys(L); ids.forEach(id=>G.set(id,"frei "+id)); return regroup(L,G); }
+function separate(L,ids) { const G = groupKeys(L); ids.forEach(id=>G.set(byKey(L,id),"frei "+id)); return regroup(L,G); }
 const doneN = e => e.sets.filter(x=>x.done&&!x.warm).length;
 // Welche Übung der Gruppe ist dran: erst Aufwärmsätze, dann die mit den wenigsten Sätzen
 function nextInGroup(L,i) {
@@ -155,7 +168,7 @@ function trimTo(L, minutes, cur) {
   if (first>=0) { if (isCa(o[first].id)&&want[first]) { // lieber weniger Abschnitte als viele winzige
     const p = (o[first].cfg?.rest||120)/60, per = n => Math.floor(minutes/n-p); let n = want[first]; while (n>1&&per(n)<8) n--; want[first] = n; for (const x of o[first].sets) if (!x.done) x.r = Math.min(x.r||o[first].cfg?.lo||20,Math.max(5,per(n))); } add(first,2); }
   o.forEach((e,i)=>add(i,2)); o.forEach((e,i)=>add(i,99)); // erst je zwei Sätze der Reihe nach, dann auffüllen
-  return regroup(cut().filter((e,i)=>e.sets.length||!L[i].sets.length),G);
+  const C = cut(), K = new Map(C.map((e,i)=>[e,G.get(L[i])])); return regroup(C.filter((e,i)=>e.sets.length||!L[i].sets.length),K);
 }
 // Schlecht erholt: weniger Gewicht oder weniger Wiederholungen, bei vielen offenen Sätzen einer weniger, Ausdauer kürzer
 function easier(L, down) {
@@ -358,7 +371,7 @@ function aiContext({program,sessions,days,exMap,settings,trials=[]}, today, span
   const set = s => `${s.w??0}x${s.r}${s.rir!=null?"@"+s.rir:""}`, ca = s => [`${s.r} Min.`,s.km&&`${s.km} km`,s.hr&&`Puls ${s.hr}`,s.ef&&["","locker","mittel","hart"][s.ef]].filter(Boolean).join(" ");
   if (program?.mode==="keep") L.push("Die Person ist im Erhalt: Kraft halten mit wenig Aufwand, nicht steigern."); L.push(`Heute: ${today}. Ziel: ${settings.goal||"nicht angegeben"}. Körpergewicht: ${settings.bw?settings.bw+" kg":"nicht angegeben"}.`);
   if (program) { L.push("","PROGRAMM (Tag-ID, dann Übungs-ID: Sätze x Wiederholungen, RIR-Ziel)");
-    for (const d of program.days) L.push(`[${d.id}] ${d.name}: `+d.ex.map(e=>isCa(e.id)?`${e.id} (${nm(e.id)}) Ausdauer ${e.sets}x${e.lo}-${e.hi} Minuten`:`${e.id} (${nm(e.id)}) ${e.sets}x${e.lo}-${e.hi} RIR ${e.rir}, Pause ${e.rest} s${e.back?`, danach ${e.back.sets}x${e.back.lo}-${e.back.hi} mit ${e.back.pct} % weniger Gewicht`:""}${e.ss?`, ${e.sp?`im Wechsel (${e.sp} s Pause)`:"im Supersatz"} mit der nächsten Übung`:""}`).join("; ")); }
+    for (const d of program.days) L.push(`[${d.id}] ${d.name}: `+d.ex.map(e=>isCa(e.id)?`${e.id} (${nm(e.id)}) Ausdauer ${e.sets}x${e.lo}-${e.hi} Minuten`:`${e.id} (${nm(e.id)}) ${e.sets}x${e.lo}-${e.hi} RIR ${e.rir}, Pause ${e.rest} s${e.back?`, danach ${e.back.sets}x${e.back.lo}-${e.back.hi} mit ${e.back.pct} % weniger Gewicht`:""}${e.ss?`, ${e.sp?`im Wechsel (${e.sp} s Pause)`:"im Supersatz"} mit der nächsten Übung`:""}${rgOf(e)?`, je Satz eigener Bereich: ${rgTxt(rgOf(e))}`:""}`).join("; ")); }
   L.push("",`TRAININGS seit ${from} (Gewicht x Wiederholungen @ RIR, nur Arbeitssätze)`);
   for (const s of [...sessions].filter(s=>s.date>=from).sort((a,b)=>a.date<b.date?-1:1))
     L.push(`${s.date} ${s.name}: `+s.ex.filter(e=>work(e).length).map(e=>`${nm(e.id)} ${work(e).map(isCa(e.id)?ca:set).join(", ")}${e.note?` (Notiz: ${e.note})`:""}`).join("; "));
@@ -422,6 +435,7 @@ function cleanChange(c, program, exMap) { // nur Änderungen, die zum Programm p
 function applyChange(program, c, exMap) {
   const p = JSON.parse(JSON.stringify(program)); if (!cleanChange(c,p,exMap)) return null;
   const d = p.days.find(d=>d.id===c.day), i = d.ex.findIndex(e=>e.id===c.ex), G = groupKeys(d.ex);
+  if (c.op==="update"&&(c.lo!=null||c.hi!=null)) delete d.ex[i].rg;
   if (c.op==="update") for (const k of ["sets","lo","hi","rir","rest"]) if (c[k]!=null) d.ex[i][k]=c[k];
   if (c.op==="swap") { d.ex[i].id=c.to; delete d.ex[i].inc; }
   if (c.op==="add") d.ex.push({id:c.ex,sets:c.sets,lo:c.lo,hi:c.hi,rir:c.rir,rest:120});
@@ -521,4 +535,4 @@ function demoDocs(today) {
   const map = Object.fromEntries(EXERCISES.map(e=>[e.id,e])), p = JSON.parse(JSON.stringify(PROGRAMS[1]));
   return demoWeeks({program:{type:"program",name:p.name,days:p.days},settings:{type:"settings",bar:20,bw:81,goal:"Kraft und Muskelaufbau",sound:true}},today,10,0,map);
 }
-if (typeof module !== "undefined") module.exports = {normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};
+if (typeof module !== "undefined") module.exports = {exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};

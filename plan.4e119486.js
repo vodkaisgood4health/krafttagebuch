@@ -133,14 +133,15 @@ function parsePlan(text, custom=[]) {
     const ab = line.match(/^([A-H])\d[.):]?\s+(?=.*\d\s*[x×*])/); if (ab) line = line.slice(ab[0].length); // „A1) Bankdrücken 4x6“ und „A2) Rudern 4x8“ gehören zusammen
     const m = line.match(/(\d{1,2})\s*(?:x|×|\*|sätze?\s*(?:mit|à|a|zu|x)?|sets?\s*(?:of|x)?)\s*(\d{1,2})(?:\s*(?:-|–|bis|to)\s*(\d{1,2}))?/i);
     const mi = !m&&line.match(/(\d{1,3})(?:\s*(?:-|–|bis)\s*(\d{1,3}))?\s*min/i), cid = mi&&find(line.slice(0,mi.index).replace(/[:,\-–(]+\s*$/,"").trim()||line.slice(mi.index+mi[0].length).trim()); // „Laufen 30 min“
-    if (cid&&isCa(cid)) { if (!d) { d = {id:"t0",name:"Tag 1",ex:[]}; days.push(d); } if (!d.ex.some(e=>e.id===cid)) d.ex.push({id:cid,sets:1,lo:+mi[1],hi:Math.max(+mi[1],+(mi[2]||mi[1])),rir:2,rest:0}); grp = null; continue; }
+    if (cid&&isCa(cid)) { if (!d) { d = {id:"t0",name:"Tag 1",ex:[]}; days.push(d); } d.ex.push({id:cid,sets:1,lo:+mi[1],hi:Math.max(+mi[1],+(mi[2]||mi[1])),rir:2,rest:0}); grp = null; continue; }
     if (!m) { grp = null; if (/^(pause|hinweis|notiz|ziel|rest)\b/i.test(line)) continue; d = {id:"t"+days.length,name:line.replace(/[:\s]+$/,"").slice(0,40),ex:[]}; days.push(d); continue; }
     const name = (line.slice(0,m.index)||line.slice(m.index+m[0].length)).replace(/[:,\-–(]+\s*$/,"").trim(); if (!name) continue;
     if (!d) { d = {id:"t0",name:"Tag 1",ex:[]}; days.push(d); }
     let id = find(name)||neu.find(e=>e.name.toLowerCase()===name.toLowerCase())?.id; if (!id) { const e = newExercise(name,neu.length); neu.push(e); id = e.id; }
-    if (d.ex.some(e=>e.id===id)) continue;
     const lo = Math.max(1,+m[2]), hi = Math.max(lo,+(m[3]||m[2])), rir = line.match(/rir\s*(\d)/i), rest = line.match(/(\d+)\s*(min|sek|s(?![a-zäöü]))/i);
     d.ex.push({id,sets:Math.max(1,Math.min(10,+m[1])),lo,hi,rir:rir?Math.min(5,+rir[1]):2,rest:rest?Math.min(900,+rest[1]*(/min/i.test(rest[2])?60:1)):120});
+    const eg = line.match(/\(\s*(\d{1,2}\s*[-–]\s*\d{1,2}(?:\s*[,\/]\s*\d{1,2}\s*[-–]\s*\d{1,2})+)\s*\)/); // „2x6-10 (6-8, 8-10)“: eigener Bereich je Satz
+    if (eg) { const c = d.ex.at(-1); if (c.sets>1) setRg(c,eg[1].split(/[,\/]/).map(x=>x.split(/[-–]/).map(Number)).map(([a,b])=>({lo:Math.max(1,Math.min(a,b)),hi:Math.max(a,b,1)})).slice(0,c.sets)); }
     if (ab&&ab[1]===grp) d.ex.at(-2).ss = "1"; if (ab&&/wechsel|altern/i.test(line)) d.ex.at(-1).sp = Math.min(600,rest?d.ex.at(-1).rest:90); grp = ab?ab[1]:null;
   }
   for (const d of days) d.ex.forEach((c,i)=>{ if (!c.ss&&!d.ex[i-1]?.ss) delete c.sp; });

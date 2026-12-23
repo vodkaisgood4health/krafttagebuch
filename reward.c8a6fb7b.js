@@ -76,7 +76,7 @@ function setFeedback(x, prev, cfg, kind) {
 function highlights(s, {sessions,exMap,cfgs,week}) { // höchstens drei, ehrlich, ohne künstliches Lob
   const b = bestsOf(s,sessions,exMap), L = [], bk = b.map(x=>x.id);
   if (b.length) { const x = b[0]; L.push(`${exMap[x.id].name} so stark wie nie: ${exMap[x.id].kind==="bw"&&!x.top.w?"":de1(x.top.w||0)+" kg × "}${x.top.r}`+(b.length>1?` und ${b.length-1} weitere Bestleistung${b.length>2?"en":""}`:"")); }
-  const hit = s.ex.filter(e=>{ const c = cfgs[e.id], w = work(e); return c&&w.length>=c.sets&&w.slice(0,c.sets).every(x=>x.r>=c.lo); }).length; if (hit>1) L.push(`Bei ${hit} Übungen alle Sätze im Zielbereich`);
+  const hit = s.ex.filter(e=>{ const c = cfgs[e.id], w = work(e); return c&&w.length>=c.sets&&w.slice(0,c.sets).every((x,i)=>x.r>=(c.rg?.[Math.min(i,c.rg.length-1)]?.lo??c.lo)); }).length; if (hit>1) L.push(`Bei ${hit} Übungen alle Sätze im Zielbereich`);
   const prev = sessions.filter(o=>o.date<s.date); for (const e of s.ex) { if (bk.includes(e.id)||!exMap[e.id]||!tracks(exMap[e.id])) continue; const p = series(prev,exMap[e.id]).at(-1), w = work(e); if (!p||w.length<2) continue; const a = avg(w.map(x=>x.rir).filter(v=>v!=null)), c = avg(p.sets.map(x=>x.rir).filter(v=>v!=null)); if (a!=null&&c!=null&&a-c>=1&&e.sets[0].w>=p.sets[0].w&&w.length>=p.sets.length) { L.push(`${exMap[e.id].name} fiel dir leichter als letztes Mal`); break; } }
   if (week&&week.n===week.goal) L.push("Dein Wochenziel ist geschafft"); const n = sessions.filter(o=>o.date<=s.date).length; if ([10,25,50,75,100,150,200,300,500].includes(n)) L.push(`Das war dein ${n}. Training`);
   return L.slice(0,3);

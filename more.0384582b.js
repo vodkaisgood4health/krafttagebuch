@@ -91,6 +91,7 @@ muscleup|Muscle-ups|b|R|B,T|pullup|Muscle Up|Kräftig bis zur Brust ziehen, übe
 pucomm|Commando-Klimmzüge|b|R|Z|chinup|Commando Pull Up|Längs zur Stange, Hände hintereinander, Kopf wechselt die Seite.|nw
 toweldpu|Handtuch-Klimmzüge|b|R|Z|chinup|Towel Pull Up|Zwei Handtücher über die Stange, fest greifen.|nw
 pdclose|Latzug mit engem Griff|k|R|Z|pulldown|Lat Pulldown - Close Grip (Cable)|Enger Griff, Handflächen zueinander, Oberkörper leicht zurück.
+pdneutral|Latzug neutraler Griff|k|R|Z|pulldown|Lat Pulldown - Neutral Grip (Cable);Neutral Grip Lat Pulldown;Latzug mit neutralem Griff;Latzug Parallelgriff|Schulterbreiter Parallelgriff, Handflächen zueinander, Ellenbogen nach unten ziehen.
 pdunder|Latzug im Untergriff|k|R,Z||pulldown|Reverse Grip Lat Pulldown (Cable);Lat Pulldown - Underhand (Cable)|Schulterbreiter Griff, Handflächen zu dir.
 pdwide|Latzug weit|k|R|Z|pulldown|Lat Pulldown - Wide Grip (Cable)|Griff deutlich weiter als die Schultern, Brust hoch.
 pdone|Einarmiger Latzug|k|R|Z|pulldown|Single Arm Lat Pulldown|Ein Griff, Ellenbogen zur Hosentasche ziehen.
