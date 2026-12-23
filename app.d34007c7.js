@@ -74,10 +74,10 @@ const PL = {25:["#c9252d","#fff",146,27],20:["#2257c9","#fff",146,24],15:["#e2b1
 // near: kurzer Griff und enger Ausschnitt, damit die Scheiben groß zu sehen sind
 function barbell(w,bar,near) {
   const p = plates(w,bar,settings().plates).out; const c0 = near?46:104; let g = "", end = 0;
-  for (const dir of [-1,1]) { let x = c0;
+  for (const dir of [-1,1]) { let x = c0, sm = 0;
     for (const k of p) { const [c,t,h,b] = PL[k], X = dir>0?320+x:320-x-b;
       g += `<rect class="pl" style="--c:${c}" x="${X}" y="${80-h/2}" width="${b}" height="${h}" rx="4" fill="${c}"/><rect x="${X+b*.7}" y="${80-h/2+3}" width="${b*.3}" height="${h-6}" rx="2" fill="#0003"/><rect x="${X+1.5}" y="${80-h/2+4}" width="2" height="${h-8}" fill="#fff6"/>`;
-      g += k<5?`<text x="${X+b/2}" y="${80-h/2-5}" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" class="cap">${f(k)}</text>`:`<text x="${X+b/2}" y="85" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${t}">${k}</text>`;
+      g += k<5?`<text x="${X+b/2}" y="${sm++%2?80+h/2+14:80-h/2-5}" text-anchor="middle" font-size="12" font-weight="700" font-family="Barlow Condensed,sans-serif" class="cap">${f(k)}</text>`:`<text x="${X+b/2}" y="85" text-anchor="middle" font-size="15" font-weight="700" font-family="Barlow Condensed,sans-serif" fill="${t}">${k}</text>`;
       x += b+2; }
     g += `<rect x="${dir>0?320+x+2:320-x-16}" y="68" width="14" height="24" rx="3" fill="#55544f"/>`; end = x+16; }
   const H = near?Math.max(186,end+14):290, L = 320-H, G = 320-c0-4, knurl = (near?[]:[246,262,364,380]).map(x=>`<path d="M${x} 75v10" stroke="#0004" stroke-width="10" stroke-dasharray="1 2"/>`).join("");
@@ -255,7 +255,7 @@ function foot() {
 const focus = () => !!docs().active&&S.tab==="heute"&&!S.min&&!S.edit&&!S.sub&&!S.sum;
 function editor() { // vergangenes Training bearbeiten, schnelle Tabelle
   const s = S.edit;
-  return `<div class="w"><div class="bar">${icb("ecancel","back","Abbrechen")}<h2 class="grow">Training bearbeiten</h2></div><div class="g2"><label>Datum<input type="date" id="edate" data-in="edate" value="${s.date}" max="${today()}"></label><label>Name<input id="ename" data-in="ename" value="${esc(s.name)}"></label></div>
+  return `<div class="w"><div class="bar">${icb("ecancel","back","Abbrechen")}<h2 class="grow">Training bearbeiten</h2></div><div class="g2 nd"><label>Datum<input type="date" id="edate" data-in="edate" value="${s.date}" max="${today()}"></label><label>Name<input id="ename" data-in="ename" value="${esc(s.name)}"></label></div>
   <div class="stack">${s.ex.map((e,i)=>{ const ex = exOf(e.id); let n = 0; return `<div class="card"><div class="row sp nw"><h3>${esc(ex.name)}</h3>${icb("exmenu","dots","Mehr zu "+ex.name,{e:i},"ic bg")}</div>
    <div class="row" style="display:grid;gap:6px"><div class="set h"><span>Satz</span><span>${ex.kind==="ca"?"km":ex.kind==="bw"?"+ kg":"kg"}</span><span>${ex.kind==="ca"?"Min.":"Wdh."}</span><span>${ex.kind==="ca"?"Puls":"Reserve"}</span></div>${e.sets.map((x,k)=>{ if (!x.warm) n++; const a = `data-e="${i}" data-s="${k}"`, nm = `${esc(ex.name)}, Satz ${k+1}`; return `<div class="set">${btn("warm",x.warm?"A":n,"n",{e:i,s:k},`aria-label="${nm}, Aufwärmsatz umschalten"`)}<input id="w-${i}-${k}" inputmode="decimal" data-in="set" data-f="${ex.kind==="ca"?"km":"w"}" ${a} aria-label="${nm}, ${ex.kind==="ca"?"Kilometer":"Gewicht"}" value="${fi(ex.kind==="ca"?x.km:x.w)}"><input id="r-${i}-${k}" inputmode="numeric" data-in="set" data-f="r" ${a} aria-label="${nm}, ${ex.kind==="ca"?"Minuten":"Wiederholungen"}" value="${x.r??""}">${ex.kind==="ca"?`<input id="i-${i}-${k}" inputmode="numeric" data-in="set" data-f="hr" ${a} aria-label="${nm}, Puls" value="${fi(x.hr)}">`:`<select id="i-${i}-${k}" data-in="set" data-f="rir" ${a} aria-label="${nm}, Reserve">${["",0,1,2,3,4,5].map(v=>`<option value="${v}"${String(x.rir??"")===String(v)?" selected":""}>${v===""?"–":v}</option>`).join("")}</select>`}</div>`; }).join("")}</div>
    <div class="row">${btn("addset","Satz dazu","chip",{e:i})}${e.sets.length?btn("delset","Letzten weg","chip",{e:i}):""}</div><input id="en-${i}" data-in="exnote" data-e="${i}" value="${esc(e.note)}" placeholder="Notiz zu dieser Übung" aria-label="Notiz zu ${esc(ex.name)}"></div>`; }).join("")}
@@ -658,7 +658,7 @@ function trials() {
   const T = list("x").sort((a,b)=>b.start<a.start?-1:1), run = T.find(t=>!t.end), M = exMap(), old = T.filter(t=>t.end); let o = "";
   if (run && M[run.ex]) { const j = judge(run,sessions(),list("d"),M,today()), due = trialDue(run,j.n,today()), d = diffDays(run.start,today());
     o += `<div class="card"><h3>${due?VERD[j.v][0]:`Versuch läuft, ${j.n} von ${TRIAL_UNITS} Einheiten`}</h3><p>${esc(run.text)}</p>${due||d>=28?`<p class="${due?VERD[j.v][1]:""}">${due?"":"Zwischenstand: "}${esc(j.text)}</p>`:""}
-     ${due?`<div class="row nw">${btn("tkeep","Behalten","btn grow",{id:run.id})}${run.change?btn("tback","Zurücknehmen","btn alt grow",{id:run.id}):""}</div>`:`${Store.demo?btn("skip","Vier Wochen vorspulen","btn"):""}${btn("tback","Versuch abbrechen","link",{id:run.id})}`}</div>`; }
+     ${due?`<div class="row">${btn("tkeep","Behalten","btn grow",{id:run.id})}${run.change?btn("tback","Zurücknehmen","btn alt grow",{id:run.id}):""}</div>`:`${Store.demo?btn("skip","Vier Wochen vorspulen","btn"):""}${btn("tback","Versuch abbrechen","link",{id:run.id})}`}</div>`; }
   if (old.length) o += `<details class="card" data-r="old" open><summary class="row sp nw"><h3>Was bei dir wirkt (${old.length})</h3>${ico("down")}</summary><ul class="plain">${old.map(t=>`<li class="it"><b>${M[t.ex]?esc(M[t.ex].name)+": ":""}${VERD[t.verdict][0]}</b><p>${esc(t.text)}</p><p class="mute sm">${dLabel(t.start)}. ${esc(t.result)} ${t.kept?"Behalten.":"Zurückgenommen."}</p></li>`).join("")}</ul></details>`;
   return o;
 }
@@ -828,7 +828,7 @@ function render(keep=true) {
   document.documentElement.toggleAttribute("data-wel",fresh()); $("#tabs").hidden = fo||fresh()&&!sessions().length||!!S.edit||/^(look1|mode1|start|theme)$/.test(S.sub); $("#tabs").innerHTML = Object.entries(TABS).map(([k,t])=>`<button type="button" data-a="tab" data-v="${k}"${k===S.tab?' aria-current="page"':""}>${ico(k)}${t}</button>`).join("");
   const run = $("#run"), ac = docs().active; run.hidden = !ac||fo||!!S.edit||S.tab==="heute"; if (ac) run.innerHTML = `<span>Training läuft: ${esc(ac.name)}</span><span>Weiter</span>`;
   $("#demo").hidden = !Store.demo; if (Store.demo) $("#demo").innerHTML = `<span>${S.tour?"Probelauf wie beim ersten Start":"Beispieldaten"}${S.skip?`, ${S.skip/7} Wochen später`:""}</span>${btn("demoend","Zu meinen Daten","link")}`;
-  foot(); drawChart(); if (S.sheet) drawSheet(); snaps(); if (S.sub==="kraft"&&ckWeeks()) { const c = ckList(ckWeeks()).filter(c=>c.n).at(-1); if (c&&(settings().ck||"")<c.date) save({ck:c.date}); }
+  foot(); toastAt(); drawChart(); if (S.sheet) drawSheet(); snaps(); if (S.sub==="kraft"&&ckWeeks()) { const c = ckList(ckWeeks()).filter(c=>c.n).at(-1); if (c&&(settings().ck||"")<c.date) save({ck:c.date}); }
 }
 // Glas: die Lichtkante wandert beim Scrollen
 // Am Rand ausblenden, solange rechts noch etwas kommt
@@ -836,7 +836,9 @@ const moreFx = e => e.classList.toggle("more",e.scrollWidth-e.clientWidth-e.scro
 document.addEventListener("scroll",e=>{ if (e.target.classList?.contains("scroll")) moreFx(e.target); },{passive:true,capture:true}); addEventListener("resize",()=>document.querySelectorAll(".scroll").forEach(moreFx));
 let glT = 0; view.addEventListener("scroll",()=>{ if (document.documentElement.dataset.look!=="glas"||glT||Perf.eco) return; glT = requestAnimationFrame(()=>{ glT = 0; view.style.setProperty("--gl",(view.scrollTop*.35%200)+"%"); }); },{passive:true});
 toEl.addEventListener("click",e=>{ if (!e.target.closest("button")) toEl.hidden = true; });
-let tT; function toast(t,undo,label="Rückgängig") { const e = toEl; clearTimeout(tT); e.hidden = false; (dlgEl.open?dlgEl:document.body).append(e); e.style.bottom = focus()?"150px":$("#run").hidden?"":"136px"; e.innerHTML = `<span>${esc(t)}</span>${undo?btn("undo",label,"link"):""}`; toast.undo = undo; tT = setTimeout(()=>{ e.hidden = true; toast.undo = null; },undo?7000:3000); }
+// Der Hinweis sitzt immer über der obersten Leiste, die gerade unten steht, egal wie hoch sie ist
+function toastAt() { if (toEl.hidden) return; const L = dlgEl.open?dlgEl.querySelectorAll(".pfoot"):document.querySelectorAll("#run,#foot,#tabs"); let t = innerHeight; for (const e of L) if (!e.hidden&&e.offsetHeight) t = Math.min(t,e.getBoundingClientRect().top); toEl.style.bottom = t<innerHeight?innerHeight-t+12+"px":"calc(16px + env(safe-area-inset-bottom))"; }
+let tT; function toast(t,undo,label="Rückgängig") { const e = toEl; clearTimeout(tT); e.hidden = false; (dlgEl.open?dlgEl:document.body).append(e); e.innerHTML = `<span>${esc(t)}</span>${undo?btn("undo",label,"link"):""}`; toast.undo = undo; toastAt(); tT = setTimeout(()=>{ e.hidden = true; toast.undo = null; },undo?7000:3000); }
 // Rückgängig darf nie Beispieldaten in die eigenen Daten schreiben.
 const noUndo = () => { toast.undo = null; toEl.hidden = true; };
 function go(tab) { S.tab = tab; S.sub = null; S.sum = null; S.min = true; try { if (location.hash!=="#"+tab) location.hash = tab; } catch {} render(false); }

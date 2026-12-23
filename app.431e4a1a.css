@@ -692,11 +692,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px 8
 /* Was nur die ganze Seite betrifft */
 :root[data-look=klassik] body::before{content:"";position:fixed;z-index:-1;pointer-events:none;width:min(150vw,900px);aspect-ratio:1;right:-46vw;bottom:-26vw;border-radius:50%;background:radial-gradient(circle,transparent 0 7%,var(--r1) 7.2% 21%,var(--r2) 21.3% 23%,var(--r1) 23.3% 57%,var(--r2) 57.3% 60%,var(--r1) 60.3% 69.6%,transparent 70%);--r1:light-dark(#e8e6df,#191918);--r2:light-dark(#e1dfd6,#20201e)}
 @media(min-width:900px){:root[data-look=klassik] body::before{right:-260px;bottom:-320px}}
-:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{position:fixed;left:14px;right:14px;bottom:12px;max-width:520px;margin:auto;border:0;border-radius:34px;z-index:3;padding-inline:6px;box-shadow:var(--shadow)}
+:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{position:fixed;left:14px;right:14px;bottom:var(--nb);max-width:520px;margin:auto;border:0;border-radius:34px;z-index:3;padding-inline:6px;box-shadow:var(--shadow)}
 :root:is([data-look=glas],[data-look=rauch]) :is(nav,#foot){-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
-:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) main{padding-bottom:112px}
-:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) #run{margin:0 14px 88px;width:auto;border-radius:var(--rb)}
-:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) #toast{bottom:98px}
+:root:is([data-look=glas],[data-look=rauch],[data-look=knete]){--nb:max(12px,env(safe-area-inset-bottom))}:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) main{padding-bottom:calc(var(--nb) + 100px)}:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) body:has(#run:not([hidden])) main{padding-bottom:calc(var(--nb) + 164px)}
+:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) #run{position:fixed;left:14px;right:14px;bottom:calc(var(--nb) + 74px);max-width:520px;margin:auto;width:auto;border-radius:var(--rb);z-index:3;box-shadow:var(--shadow)}
 :root[data-look=glas] #foot:not([hidden]){border:0;border-radius:30px 30px 0 0;box-shadow:inset 0 1.5px 1px light-dark(#fff,#fff6)}
 :root[data-look=rauch] nav{border-radius:16px}:root[data-look=rauch] nav button svg{border-radius:9px}
 :root[data-look=glas] #view .card{position:relative}:root[data-look=glas] #view .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:linear-gradient(115deg,#fff0 38%,light-dark(#fff,#c9fff0) 46%,light-dark(#9db4ff,#8ef0cf) 50%,light-dark(#ffc9d6,#a58bff) 54%,#fff0 62%) var(--gl,60%) 0/300% 100%;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
@@ -709,7 +708,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px 8
 :root[data-look=minimal] .step>button{background:none;box-shadow:inset 0 0 0 1px var(--line)}:root[data-look=minimal] .hero .chip:not([aria-pressed=true]),:root[data-look=minimal] .chip:not([aria-pressed=true]){background:none;box-shadow:inset 0 0 0 1px var(--line)}
 :root[data-look=minimal] nav button[aria-current]{box-shadow:inset 0 3px 0 var(--data)}:root[data-look=minimal] .barbell{filter:grayscale(1) contrast(1.15)}:root[data-look=minimal] .lrow.on{box-shadow:inset 3px 0 0 var(--data)}:root[data-look=minimal] .rank .me{padding-inline:10px}
 :root[data-look=nacht] nav button svg{border-radius:0}:root[data-look=nacht] nav button[aria-current]{box-shadow:inset 0 2px 0 var(--tube)}
-:root[data-look=papier] nav{gap:4px;padding:6px 6px 0;border-top:0;box-shadow:inset 0 7px 9px -7px light-dark(#6b532a4d,#0009)}
+:root[data-look=papier] nav{gap:4px;padding:6px 6px env(safe-area-inset-bottom);border-top:0;box-shadow:inset 0 7px 9px -7px light-dark(#6b532a4d,#0009)}
 :root[data-look=papier] nav button{border-radius:0 0 12px 12px;border:1px solid var(--line);border-top:0;background:light-dark(#e6d9bd,#1a1f2c);margin-bottom:9px;min-height:58px}:root[data-look=papier] nav button[aria-current]{background:var(--card);margin-bottom:3px}
 :root[data-look=papier] main .w{padding-left:26px}:root[data-look=papier] .tick span{border-radius:3px}:root[data-look=papier] .hero .scroll{padding-left:26px;margin-left:-26px}:root[data-look=papier] .bar{min-height:58px}
 :root[data-look=brandung] nav{border-top:0}:root[data-look=brandung] .pb{height:10px;border-radius:8px}
@@ -801,10 +800,19 @@ summary.more::after{content:"";flex:none;width:8px;height:8px;margin:-4px 0 0 10
 *{touch-action:manipulation}.grip,.grip *{touch-action:none}.chart,.chart *{touch-action:pan-y}button,summary,nav{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Übungsauswahl: nur die Liste rollt, Kopf, Suche und Knopf stehen fest */
 dialog.pk[open]{display:flex;flex-direction:column;height:90%;overflow:hidden;padding-bottom:0}dialog.pk>*{flex:none}dialog.pk .hd{position:static}dialog.pk>#plist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px;margin-inline:calc(-1*var(--g));padding-inline:var(--g)}.pfoot{padding:10px 0 calc(16px + env(safe-area-inset-bottom));margin-top:-16px}
-@media(max-height:520px){dialog.pk[open]{overflow-y:auto;height:auto}dialog.pk>#plist{flex:none;overflow:visible}.pfoot{margin-top:0}}
+@media(max-height:520px){dialog.pk[open]{height:97%;max-height:97%;gap:6px;padding-top:0}dialog.pk .hd{min-height:48px}dialog.pk>.scroll~.scroll{display:none}.pfoot{padding-top:6px;margin-top:-6px}}
+/* Lange Namen und schmale Handys */
+.nd{grid-template-columns:1fr}@media(min-width:560px){.nd{grid-template-columns:1fr 1fr}}
+.row.sp>:is(h1,h2,h3),.hd h2,.bar>:is(h1,h2){min-width:0;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}.row.nw>.btn.sm{flex:none}
+@media(max-width:350px){.seg button{font-size:14px;padding-inline:2px}.row>.btn.grow{padding-inline:8px;font-size:15px}.look .ln b{font-size:12.5px}.lh b{font-size:calc(20px*var(--hs))}}
+.hd>.row,.bar>.row.nw{flex:none}dialog[open],.card,.stack,.sec{grid-template-columns:minmax(0,1fr)}
+.row.nw>div:not(.row){min-width:0}.row.nw>div:not(.row) :is(b,h2,h3){overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.it>.row{min-width:0}
+#run{gap:14px;text-align:left}#run>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#run>span:last-child{flex:none}
+main{overflow-x:hidden}
 /* Platz für die Bedienleiste des Handys am unteren Rand */
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
-:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0;bottom:max(12px,env(safe-area-inset-bottom))}
+:root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);overscroll-behavior:none}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}.steps li{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center}
 .gi{width:48px;height:48px;border-radius:14px;background:var(--act);color:var(--onact);display:grid;place-items:center}.gi svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.gi circle[r=".9"]{fill:currentColor}
