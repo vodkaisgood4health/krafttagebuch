@@ -15,7 +15,7 @@ glas:{s:.4,v:1,c:`
 vec3 day(vec2 u,vec2 p){vec3 c=mix(vec3(1.,.90,.84),vec3(.80,.90,1.),ss(.0,.95,u.y+.12*sin(u.x*3.+T*.12)));
  for(int i=0;i<5;i++){float f=float(i);vec2 o=vec2(.5+.55*sin(T*.07*(1.+f*.23)+f*2.1),R.y/R.x*(.5+.5*cos(T*.055*(1.+f*.31)+f*1.7)));float d=length((p-o)*vec2(1.,.8))/(.42+.08*f);
   vec3 t=f<1.?vec3(.62,.80,1.):f<2.?vec3(1.,.78,.80):f<3.?vec3(.78,.96,.90):f<4.?vec3(.86,.80,1.):vec3(1.,.93,.72);c=mix(c,t,(.52+.22*G)*exp(-d*d*2.2));}
- vec2 q=p*3.+vec2(T*.05,-T*.03);float w=abs(sin(q.x*1.4+q.y+2.2*ns(q*.8+T*.06)));c+=.12*pow(1.-w,9.);return c+.05*K;}
+ vec2 q=p*3.+vec2(T*.05,-T*.03);float w=abs(sin(q.x*1.4+q.y+2.2*ns(q*.8+T*.06)));c+=.065*pow(1.-w,7.);return c+.05*K;}
 vec3 night(vec2 u,vec2 p){vec3 c=mix(vec3(.035,.055,.10),vec3(.02,.025,.06),u.y);vec2 g=floor(p*70.);float st=step(.988,h2(g))*ss(.35,.0,length(fract(p*70.)-.5));c+=st*.5*u.y*(.6+.4*sin(T*1.5+h2(g+3.)*60.));
  for(int i=0;i<3;i++){float f=float(i);float x=p.x*1.3+f*3.7+.5*ns(vec2(p.x*1.6+f*9.,T*.07));float base=.38+.17*f+.13*sin(x*2.1+T*.09+f)+.10*ns(vec2(x*2.,T*.1+f));float up=u.y-base;
   float ray=.55+.45*ns(vec2(x*16.,T*.22+f*5.));float a=ss(-.02,.035,up)*exp(-max(up,0.)*(4.6-f*.7))*ray;vec3 t=mix(vec3(.10,.78,.56),vec3(.44,.30,.95),clamp(up*3.2+f*.22,0.,1.));c+=t*a*(.29+.16*G+.22*K);}
