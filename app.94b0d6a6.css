@@ -838,6 +838,10 @@ main{overflow-x:hidden}
 .pf select{min-width:0}.pf .on{box-shadow:inset 0 0 0 2px var(--act)}.inp{display:inline-flex;align-items:center;gap:4px;font-weight:600;color:var(--good)}.inp svg{width:16px;height:16px;stroke-width:3}
 .spark{display:block;width:100%;height:auto;max-height:90px}.spark path{fill:none;stroke:var(--data);stroke-width:2.5;stroke-linejoin:round}.spark circle{fill:var(--data)}
 .lset{margin-top:2px}summary.it{cursor:pointer;list-style:none}
+/* Supersatz verschieben */
+.bonds{position:relative}.bonds .ln2::after{display:none}.bonds>li>.ltr{transition:width .18s,margin .18s,opacity .18s;overflow:hidden}.ltr.nil{width:0;margin:0 -4px 0 0;opacity:0}.bonds .cn{transition:opacity .15s}.cn.off{opacity:0}
+.bond{position:absolute;z-index:1;width:2px;background:var(--data);pointer-events:none;animation:bond .16s ease-out}.bond.top{z-index:4}.bond.off{opacity:0;transition:opacity .15s}@keyframes bond{from{opacity:0}}
+.sorting>li.drag{background:none;box-shadow:none}.sorting>li.drag::before{content:"";position:absolute;z-index:-1;inset:0 -10px;background:var(--solid);border-radius:14px;box-shadow:0 14px 30px -10px #0007,0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);transition:box-shadow .19s}.sorting>li.drag.drop::before{box-shadow:none}
 /* Platz für die Bedienleiste des Handys am unteren Rand */
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 :root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0}
