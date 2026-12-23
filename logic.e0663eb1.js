@@ -89,12 +89,14 @@ function suggest(cfg, ex, hist, today, light) {
   if (!last) return {w:null, reps:Array(n).fill(cfg.lo), why:`Erstes Mal. Nimm ein Gewicht, mit dem ${cfg.lo} bis ${cfg.hi} Wiederholungen gehen und noch ${cfg.rir} übrig wären.`};
   const W = Math.max(...last.sets.map(s=>s.w||0)), sets = last.sets.filter(s=>(s.w||0)===W);
   const gap = diffDays(last.date,today), min = Math.min(...sets.map(s=>s.r));
-  const rirs = sets.map(s=>s.rir).filter(v=>v!=null), rir = avg(rirs);
+  const am = sets.find(s=>s.am), rirs = sets.filter(s=>!s.am).map(s=>s.rir).filter(v=>v!=null), rir = avg(rirs);
   if (cfg.prog==="fix") return mk(W,sets.map(s=>s.r),"Gleich wie letztes Mal. Du steigerst selbst.");
   if (gap>21 && W>0) return mk(roundTo(W*.9,step),[cfg.lo],`${gap} Tage Pause. Steig mit 10 % weniger wieder ein.`);
   const full = sets.length>=n, pr = hist.at(-2), prW = pr ? Math.max(...pr.sets.map(s=>s.w||0)) : 0;
   if (pr && diffDays(pr.date,last.date)>21 && prW>W && min>=cfg.lo) { const w = Math.min(prW,Math.max(W+step,roundTo(W*1.05,step))); return mk(w,[cfg.lo],w<prW?`Zweiter Schritt nach deiner Pause. Danach geht es weiter Richtung ${kg(prW)}.`:`Zurück auf deinem Gewicht vor der Pause.`); }
   if (cfg.prog==="keep") return mk(W,sets.map(s=>Math.max(cfg.lo,Math.min(cfg.hi,s.r))),min<cfg.lo?"Erhalt: Das Gewicht zu halten ist wichtiger als viele Sätze. Versuch wieder auf "+cfg.lo+" zu kommen.":"Erhalt: gleiches Gewicht wie zuletzt. Mehr brauchst du nicht, um deine Kraft zu halten.");
+  // Letzter Satz so viele wie möglich: Er entscheidet, solange die anderen Sätze im Bereich lagen. Immer nur ein Schritt auf einmal.
+  if (am && cfg.last==="am" && full && W>0 && am.r>=cfg.hi && min>=cfg.lo) return mk(W+step,[cfg.lo],`Im letzten Satz waren es ${am.r} Wiederholungen, mindestens ${cfg.hi} waren das Ziel. Jetzt ${kg(step)} mehr.`);
   if (ex.nw && full && min>=cfg.hi) return mk(W,sets.map(s=>s.r+1),`${cfg.hi} Wiederholungen sind geschafft. Mach sie jetzt langsamer, oder tausch gegen eine schwerere Übung.`);
   if (cfg.prog==="lin" && full && min>=cfg.lo && rir!=null && rir<Math.min(1,cfg.rir)) return mk(W,[cfg.lo],"Alle Sätze geschafft, aber ohne Reserve. Gleiches Gewicht noch einmal, dann geht es sicher weiter.");
   if (cfg.prog==="lin" && full && min>=cfg.lo && cfg.rir>=2 && rirs.includes(0) && prW!==W) return mk(W,[cfg.lo],"Alle Sätze geschafft, einer davon ganz ohne Reserve. Einmal wiederholen, dann geht es weiter.");
@@ -137,24 +139,25 @@ function combine(L,ids,sp) { // Übungen in dieser Reihenfolge verbinden, an der
   sel.forEach(x=>{ G.set(x,"neu"); if (sp) linkOf(x).sp = sp; else delete linkOf(x).sp; }); rest.splice(at,0,...sel); L.splice(0,L.length,...rest); return regroup(L,G);
 }
 function separate(L,ids) { const G = groupKeys(L); ids.forEach(id=>G.set(byKey(L,id),"frei "+id)); return regroup(L,G); }
-const doneN = e => e.sets.filter(x=>x.done&&!x.warm).length;
+const doneN = e => e.sets.filter(x=>x.done&&!x.warm&&!x.drop).length;
+const dropNext = e => !!e.sets.find(x=>!x.done)?.drop; // Ein Dropsatz folgt ohne Pause auf seinen Hauptsatz
 // Welche Übung der Gruppe ist dran: erst Aufwärmsätze, dann die mit den wenigsten Sätzen
 function nextInGroup(L,i) {
   const {a,b} = groupOf(L,i); let best = -1;
-  for (let k=a; k<=b; k++) { const o = L[k].sets.find(x=>!x.done); if (!o) continue; if (o.warm) return k; if (best<0||doneN(L[k])<doneN(L[best])) best = k; }
+  for (let k=a; k<=b; k++) { const o = L[k].sets.find(x=>!x.done); if (!o) continue; if (o.warm||o.drop) return k; if (best<0||doneN(L[k])<doneN(L[best])) best = k; }
   return best;
 }
 // Pause nach einem Satz von i, wenn als Nächstes n dran ist
 function restAfter(L,i,n,warm) {
-  const g = groupOf(L,i), own = L[i].cfg?.rest||120; if (warm) return 45; if (g.n===1) return own; if (g.sp) return g.sp;
+  const g = groupOf(L,i), own = L[i].cfg?.rest||120; if (warm) return 45; if (n===i&&dropNext(L[i])) return 0; if (g.n===1) return own; if (g.sp) return g.sp;
   if (n>=g.a&&n<=g.b&&n!==i&&doneN(L[n])<doneN(L[i])) return 0;
   return Math.max(...L.slice(g.a,g.b+1).map(e=>e.cfg?.rest||120));
 }
 // Alle noch offenen Pausen je Übung in Sekunden. Verbundene Übungen werden in echter Reihenfolge durchgespielt, damit Schätzung und Timer übereinstimmen
 function pauses(L) {
-  const out = L.map(()=>0), open = e => e.sets.filter(x=>!x.done&&!x.warm).length;
+  const out = L.map(()=>0), open = e => e.sets.filter(x=>!x.done&&!x.warm&&!x.drop).length;
   for (let i=0; i<L.length; i++) { const g = groupOf(L,i); if (g.n===1) { out[i] = open(L[i])*(L[i].cfg?.rest||120); continue; }
-    const T = L.map((e,k)=>k<g.a||k>g.b?e:{...e,sets:e.sets.filter(x=>!x.warm).map(x=>({done:x.done}))}); let k = nextInGroup(T,g.a);
+    const T = L.map((e,k)=>k<g.a||k>g.b?e:{...e,sets:e.sets.filter(x=>!x.warm).map(x=>({done:x.done,drop:x.drop}))}); let k = nextInGroup(T,g.a);
     while (k>=0) { T[k].sets.find(x=>!x.done).done = true; const n = nextInGroup(T,g.a); out[k] += restAfter(T,k,n); k = n; } i = g.b; }
   return out;
 }
@@ -173,7 +176,8 @@ function trimTo(L, minutes, cur) {
 // Schlecht erholt: weniger Gewicht oder weniger Wiederholungen, bei vielen offenen Sätzen einer weniger, Ausdauer kürzer
 function easier(L, down) {
   const o = JSON.parse(JSON.stringify(L));
-  for (const e of o) { const op = e.sets.filter(x=>!x.done&&!x.warm); if (op.length&&!e.sets.some(x=>x.done&&!x.warm)) e.light = true;
+  for (const e of o) { e.sets = e.sets.filter(x=>x.done||!x.drop); e.sets.forEach(x=>{ if (!x.done) delete x.am; }); // müde Tage sind kein Tag für Sätze bis ans Limit
+    const op = e.sets.filter(x=>!x.done&&!x.warm); if (op.length&&!e.sets.some(x=>x.done&&!x.warm)) e.light = true;
     if (isCa(e.id)) { op.forEach(x=>{ if (x.r) x.r = Math.max(5,Math.round(x.r*.7)); }); continue; }
     if (op.length>=3) e.sets.splice(e.sets.lastIndexOf(op.pop()),1);
     for (const x of e.sets) if (!x.done) { if (isHold(e.id)&&x.r) x.r = Math.max(5,Math.round(x.r*.7)); else if (NOLOAD.has(e.id)) x.r = x.r>4?Math.max(3,x.r-2):x.r; else if (x.w>0) x.w = down(e,x.w*.9); else if (!x.warm&&x.r>4) x.r = Math.max(3,x.r-2); } }
@@ -184,7 +188,7 @@ function blockWeek(p, today) {
   if (!(p?.block>1)) return null; const mon = d => addDays(d,-((new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),12).getDay()+6)%7)), k = Math.max(0,Math.floor(diffDays(mon(p.from||today),mon(today))/7))%p.block;
   return {week:k+1,of:p.block,light:k===p.block-1};
 }
-const lessSets = c => ({...c,sets:isCa(c.id)?c.sets:Math.max(1,Math.round(c.sets*2/3)),...(c.back?{back:{...c.back,sets:Math.max(1,Math.round(c.back.sets*2/3))}}:{})});
+const lessSets = ({last,drops,...c}) => ({...c,sets:isCa(c.id)?c.sets:Math.max(1,Math.round(c.sets*2/3)),...(c.back?{back:{...c.back,sets:Math.max(1,Math.round(c.back.sets*2/3))}}:{})});
 // Kurzeingabe, so wie Leute Sätze notieren oder sprechen. Liefert {name, sets:[{w,r}], w, reps, alt?} oder {name, err}.
 // alt ist eine zweite mögliche Lesart: dann entscheidet der Mensch, die App rät nicht.
 const WORDS = {ein:1,eine:1,einen:1,einmal:1,zwei:2,zweimal:2,drei:3,dreimal:3,vier:4,viermal:4,fünf:5,fünfmal:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12};
@@ -222,7 +226,7 @@ function parseQuick(t, bw) {
 function muscleSets(sessions, exMap, from, to) {
   const m = Object.fromEntries(MUSCLES.map(k=>[k,0]));
   for (const s of sessions) if (s.date>=from && s.date<=to) for (const e of s.ex) {
-    const ex = exMap[e.id], n = work(e).length; if (!ex) continue;
+    const ex = exMap[e.id], n = work(e).filter(x=>!x.drop).length; if (!ex) continue;
     ex.p.forEach(k=>m[k]+=n); ex.s.forEach(k=>m[k]+=n/2);
   }
   return m;
@@ -371,7 +375,7 @@ function aiContext({program,sessions,days,exMap,settings,trials=[]}, today, span
   const set = s => `${s.w??0}x${s.r}${s.rir!=null?"@"+s.rir:""}`, ca = s => [`${s.r} Min.`,s.km&&`${s.km} km`,s.hr&&`Puls ${s.hr}`,s.ef&&["","locker","mittel","hart"][s.ef]].filter(Boolean).join(" ");
   if (program?.mode==="keep") L.push("Die Person ist im Erhalt: Kraft halten mit wenig Aufwand, nicht steigern."); L.push(`Heute: ${today}. Ziel: ${settings.goal||"nicht angegeben"}. Körpergewicht: ${settings.bw?settings.bw+" kg":"nicht angegeben"}.`);
   if (program) { L.push("","PROGRAMM (Tag-ID, dann Übungs-ID: Sätze x Wiederholungen, RIR-Ziel)");
-    for (const d of program.days) L.push(`[${d.id}] ${d.name}: `+d.ex.map(e=>isCa(e.id)?`${e.id} (${nm(e.id)}) Ausdauer ${e.sets}x${e.lo}-${e.hi} Minuten`:`${e.id} (${nm(e.id)}) ${e.sets}x${e.lo}-${e.hi} RIR ${e.rir}, Pause ${e.rest} s${e.back?`, danach ${e.back.sets}x${e.back.lo}-${e.back.hi} mit ${e.back.pct} % weniger Gewicht`:""}${e.ss?`, ${e.sp?`im Wechsel (${e.sp} s Pause)`:"im Supersatz"} mit der nächsten Übung`:""}${rgOf(e)?`, je Satz eigener Bereich: ${rgTxt(rgOf(e))}`:""}`).join("; ")); }
+    for (const d of program.days) L.push(`[${d.id}] ${d.name}: `+d.ex.map(e=>isCa(e.id)?`${e.id} (${nm(e.id)}) Ausdauer ${e.sets}x${e.lo}-${e.hi} Minuten`:`${e.id} (${nm(e.id)}) ${e.sets}x${e.lo}-${e.hi} RIR ${e.rir}, Pause ${e.rest} s${e.back?`, danach ${e.back.sets}x${e.back.lo}-${e.back.hi} mit ${e.back.pct} % weniger Gewicht`:""}${e.ss?`, ${e.sp?`im Wechsel (${e.sp} s Pause)`:"im Supersatz"} mit der nächsten Übung`:""}${rgOf(e)?`, je Satz eigener Bereich: ${rgTxt(rgOf(e))}`:""}${e.last==="am"?", letzter Satz so viele Wiederholungen wie möglich (AMRAP)":e.last==="drop"?`, danach ${e.drops||1} Dropsatz mit je 20 % weniger Gewicht`:""}`).join("; ")); }
   L.push("",`TRAININGS seit ${from} (Gewicht x Wiederholungen @ RIR, nur Arbeitssätze)`);
   for (const s of [...sessions].filter(s=>s.date>=from).sort((a,b)=>a.date<b.date?-1:1))
     L.push(`${s.date} ${s.name}: `+s.ex.filter(e=>work(e).length).map(e=>`${nm(e.id)} ${work(e).map(isCa(e.id)?ca:set).join(", ")}${e.note?` (Notiz: ${e.note})`:""}`).join("; "));
@@ -535,4 +539,4 @@ function demoDocs(today) {
   const map = Object.fromEntries(EXERCISES.map(e=>[e.id,e])), p = JSON.parse(JSON.stringify(PROGRAMS[1]));
   return demoWeeks({program:{type:"program",name:p.name,days:p.days},settings:{type:"settings",bar:20,bw:81,goal:"Kraft und Muskelaufbau",sound:true}},today,10,0,map);
 }
-if (typeof module !== "undefined") module.exports = {exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};
+if (typeof module !== "undefined") module.exports = {doneN,exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};

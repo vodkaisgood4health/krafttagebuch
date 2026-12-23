@@ -79,7 +79,7 @@ hspu|Handstand-Liegestütze|b|S|T|hspu|Handstand Push Up|Handstand an der Wand, 
 wallwalk|Wand hochlaufen|b|S|A|pike|Wall Walk|Im Liegestütz an der Wand starten, Füße hoch, Hände zur Wand.|nw
 shrugbb|Schulterheben mit Langhantel|l|R||shrug|Shrug (Barbell)|Stange vor den Oberschenkeln, Arme lang.
 shrugcab|Schulterheben am Kabel|k|R||shrug|Shrug (Cable)|Rolle unten, gerade Stange.
-shrugmach|Schulterheben an der Maschine|k|R||shrug|Shrug (Machine);Shrug (Smith Machine)|Griffe seitlich, Arme lang lassen.
+shrugmach|Schulterheben an der Maschine|k|R||shrug|Shrug (Machine)|Griffe seitlich, Arme lang lassen.
 puwide|Klimmzüge weit|b|R|Z|pullup|Wide Pull Up;Pull Up (Wide)|Griff deutlich weiter als die Schultern.
 puneutral|Klimmzüge mit neutralem Griff|b|R|Z|chinup|Pull Up (Neutral Grip);Neutral Grip Pull Up|Handflächen zeigen zueinander.
 puassist|Klimmzüge mit Unterstützung|k|R|Z|pullup|Pull Up (Assisted)|Das eingestellte Gewicht hilft dir. Mehr Gewicht heißt hier leichter.
@@ -188,7 +188,7 @@ sqdbfront|Frontkniebeuge mit Kurzhanteln|d|Q|G|goblet|Front Squat (Dumbbell)|Han
 sqsumodb|Sumo-Kniebeuge mit Kurzhantel|d|Q,G||dbsquat|Sumo Squat (Dumbbell)|Breiter Stand, Zehen nach außen, Hantel hängt mittig.
 sqsumokb|Sumo-Kniebeuge mit Kettlebell|d|Q,G||dbsquat|Sumo Squat (Kettlebell)|Breiter Stand, Zehen nach außen, Kettlebell hängt mittig.
 sqkb|Kettlebell-Frontkniebeuge|d|Q|G,A|goblet|Kettlebell Front Squat;Kettlebell Goblet Squat|Kettlebell am Brustbein oder in der Armbeuge halten.
-sqheel|Kniebeuge mit erhöhten Fersen|d|Q||goblet|Heel Elevated Goblet Squat;Cyclist Squat|Fersen auf einen Keil oder eine Scheibe.
+sqheel|Kniebeuge mit erhöhten Fersen|d|Q||goblet|Heel Elevated Goblet Squat;Goblet Squat - Heels Elevated;Cyclist Squat|Fersen auf einen Keil oder eine Scheibe.
 sqbelt|Gürtelkniebeuge|k|Q|G|dbsquat|Belt Squat (Machine)|Gewicht hängt am Hüftgürtel, der Rücken ist entlastet.
 sqpend|Pendel-Kniebeuge|k|Q|G|hack|Pendulum Squat (Machine)|Schultern unter die Polster, Füße mittig.
 sqv|V-Squat|k|Q|G|hack|V-Squat (Machine)|Schultern unter die Polster, Füße schulterbreit.
@@ -366,6 +366,202 @@ pilates|Pilates|c||||Pilates|Langsam bewegen, der Rumpf bleibt fest.
 climb|Klettern|c||||Climbing;Bouldering|Aufwärmen, Arme möglichst lang lassen.
 soccer|Ballsport|c||||Football;Soccer;Basketball|Gut aufwärmen, vor allem Sprunggelenke und Oberschenkel.
 skate|Inlineskaten|c||||Skating|Schützer tragen, Knie leicht gebeugt.
+bnlarsen|Larsen Press|l|B|T,S|bench|Larsen Press (Barbell);Larsen Press|Bankdrücken mit ausgestreckten Beinen, die Fersen berühren den Boden nicht. Leichter laden als sonst.
+bnfeet|Bankdrücken mit Füßen auf der Bank|l|B|T,S|bench|Feet Up Bench Press;Feet Up Bench Press (Barbell)|Füße auf die Bank stellen, Rücken bleibt flach. Leichter laden als sonst.
+bnspoto|Spoto Press|l|B|T,S|bench|Spoto Press;Spoto Press (Barbell)|Zwei Finger breit über der Brust kurz anhalten, dann drücken.
+bntempo|Bankdrücken mit langsamem Absenken|l|B|T,S|bench|Tempo Bench Press;Bench Press (Tempo);Tempo Bench Press (Barbell)|Drei Sekunden senken, dann zügig drücken.
+bnrev|Bankdrücken im Untergriff|l|B|T,S|bench|Reverse Grip Bench Press;Bench Press (Reverse Grip)|Handflächen zeigen zum Kopf, Daumen fest um die Stange. Nur mit Helfer oder Ablage.
+bnpin|Bankdrücken aus der Ablage|l|B,T|S|bench|Pin Press;Bench Pin Press;Pin Press (Barbell)|Sicherungen auf Brusthöhe oder etwas höher, jede Wiederholung startet dort aus der Ruhe.
+bnboard|Board Press|l|T,B|S|bench|Board Press;Board Press (Barbell)|Ein Brett auf der Brust verkürzt den Weg. Gut für das letzte Stück beim Bankdrücken.
+bndecsm|Negativ-Bankdrücken an der Multipresse|k|B|T|decline|Decline Bench Press (Smith Machine)|Füße einhaken, Stange läuft über der unteren Brust.
+inccg|Enges Schrägbankdrücken|l|B,T|S|incline|Close Grip Incline Bench Press;Incline Bench Press - Close Grip (Barbell)|Griff schulterbreit, Bank auf etwa 30 Grad.
+incpause|Schrägbankdrücken mit Pause|l|B|S,T|incline|Paused Incline Bench Press;Incline Bench Press (Paused)|Eine Sekunde auf der oberen Brust ruhen.
+incneut|Kurzhantel-Schrägbankdrücken mit neutralem Griff|d|B|S,T|incline|Incline Bench Press - Neutral Grip (Dumbbell);Neutral Grip Incline Dumbbell Press|Handflächen zeigen zueinander, Bank auf etwa 30 Grad.
+inclow|Kurzhantel-Schrägbankdrücken mit flacher Neigung|d|B|S,T|incline|Low Incline Bench Press (Dumbbell);Low Incline Dumbbell Press|Bank nur eine Stufe hochstellen, etwa 15 Grad.
+dbalt|Kurzhantel-Bankdrücken im Wechsel|d|B|T,A|bench|Alternating Bench Press (Dumbbell);Alternating Dumbbell Bench Press|Eine Hantel bleibt oben, während die andere arbeitet.
+flypress|Fly Press|d|B|T,S|bench|Fly Press (Dumbbell);Dumbbell Fly Press|Mischung aus Fliegenden und Drücken: weit nach außen senken, Ellenbogen etwas mehr beugen als bei Fliegenden.
+cpplate|Brustpresse mit Scheiben|k|B|T,S|mpress|Hammer Chest Press;Chest Press (Plate Loaded);Iso-Lateral Chest Press (Machine);Hammer Strength Chest Press|Sitz so einstellen, dass die Griffe auf Höhe der unteren Brust sind.
+cpone|Einarmige Brustpresse|k|B|T,A|mpress|Single Arm Chest Press (Machine)|Eine Seite arbeitet, die andere Hand hält sich am Sitz fest.
+cpwide|Brustpresse mit weitem Griff|k|B|S,T|mpress|Wide Chest Press (Machine);Chest Press - Wide Grip (Machine)|Die äußeren Griffe nehmen, Ellenbogen etwas unter Schulterhöhe.
+cpneut|Brustpresse mit neutralem Griff|k|B|T,S|mpress|Chest Press - Neutral Grip (Machine);Neutral Grip Chest Press|Handflächen zeigen zueinander, Ellenbogen nah am Körper.
+inccpplate|Schrägbankpresse mit Scheiben|k|B|S,T|mpress|Incline Chest Press (Plate Loaded);Iso-Lateral Incline Press (Machine);Hammer Incline Press|Sitz so einstellen, dass die Griffe auf Höhe der oberen Brust starten.
+inccabfly|Kabel-Fliegende auf der Schrägbank|k|B|S|lfly|Incline Cable Fly;Incline Chest Fly (Cable)|Bank auf etwa 30 Grad zwischen die Kabel stellen, Rollen ganz unten.
+flatcabfly|Kabel-Fliegende auf der Flachbank|k|B|S|lfly|Lying Cable Fly;Flat Bench Cable Fly;Chest Fly - Lying (Cable)|Bank zwischen die Kabel stellen, Rollen ganz unten.
+onecabfly|Einarmige Kabel-Fliegende|k|B|S|fly|Single Arm Cable Fly;Single Arm Chest Fly (Cable)|Ein Griff, die freie Hand hält sich fest. Der Oberkörper dreht nicht mit.
+dipchest|Dips vorgebeugt für die Brust|b|B|T,S|dip|Chest Dip (Weighted);Leaning Dip;Chest Focused Dip|Oberkörper nach vorn neigen, Ellenbogen dürfen etwas nach außen.
+diptri|Dips aufrecht für den Trizeps|b|T|B,S|dip|Triceps Dip (Weighted);Upright Dip;Triceps Focused Dip|Oberkörper aufrecht, Ellenbogen nah am Körper.
+poffset|Versetzte Liegestütze|b|B|T,A|pushup|Offset Push Up;Offset Pushups;Staggered Push Up|Eine Hand etwas weiter vorn als die andere, nach jedem Satz wechseln.|nw
+pslow|Liegestütze langsam abwärts|b|B|T|pushup|Eccentric Push Up;Eccentric Pushups;Negative Push Up|Fünf Sekunden senken, über die Knie wieder hoch.|nw
+bandpress|Brustdrücken mit Band|b|B|T,S|cpress|Chest Press (Band);Band Chest Press|Band auf Brusthöhe hinter dir befestigen.|nw
+bandfly|Fliegende mit Band|b|B|S|fly|Chest Fly (Band);Band Chest Fly|Band auf Brusthöhe befestigen, Arme leicht gebeugt.|nw
+adsmith|AD Press an der Multipresse|k|S|B,T|sohp|AD Press;AD Press (Smith Machine);Seated Anterior Delt Press (AD);Anterior Delt Press|AD steht für die vordere Schulter. Bank steil auf etwa 75 Grad, Ellenbogen vor dem Körper, nur bis etwa Kinnhöhe senken.
+addb|AD Press mit Kurzhanteln|d|S|B,T|sohp|AD Press (Dumbbell)|Bank steil auf etwa 75 Grad, Ellenbogen vor dem Körper, nur bis etwa Kinnhöhe senken.
+ohpplate|Schulterpresse mit Scheiben|k|S|T|sohp|Shoulder Press (Plate Loaded);Iso-Lateral Shoulder Press (Machine);Hammer Shoulder Press|Sitz so einstellen, dass die Griffe auf Schulterhöhe starten.
+ohpneut|Kurzhantel-Schulterdrücken mit neutralem Griff|d|S|T|sohp|Neutral Grip Shoulder Press (Dumbbell);Shoulder Press - Neutral Grip (Dumbbell)|Handflächen zeigen zueinander, Ellenbogen etwas vor dem Körper.
+shpone|Einarmige Schulterpresse|k|S|T,A|sohp|Single Arm Shoulder Press (Machine)|Eine Seite arbeitet, die andere Hand hält sich fest.
+shpneut|Schulterpresse mit neutralem Griff|k|S|T|sohp|Shoulder Press - Neutral Grip (Machine);Neutral Grip Shoulder Press (Machine)|Die inneren Griffe nehmen, Handflächen zueinander.
+bnpsm|Nackendrücken an der Multipresse|k|S|T|sohp|Behind-The-Neck Press (Smith Machine);Behind The Neck Press (Smith Machine)|Nur mit beweglichen, schmerzfreien Schultern, höchstens bis Ohrhöhe senken.
+viking|Viking Press|k|S|T|ohp|Viking Press;Viking Press (Machine)|Zwei parallele Griffe, leicht nach vorn gelehnt stehen.
+bandohp|Schulterdrücken mit Band|b|S|T|ohp|Shoulder Press (Band);Overhead Press (Band)|Auf dem Band stehen, Griffe auf Schulterhöhe.|nw
+lu|Lu Raise|d|S|R||Lu Raise;Lu Raises;Lu Raise (Plate)|Leichte Hanteln oder Scheiben, Daumen zeigen nach oben.
+latcabbeh|Seitheben am Kabel hinter dem Körper|k|S||lat|Behind The Back Lateral Raise (Cable);Behind The Back Cable Lateral Raise|Rolle unten, das Kabel läuft hinter deinem Rücken.
+latcabmid|Seitheben am Kabel auf Handhöhe|k|S||lat|Lateral Raise - Wrist Height (Cable);Cable Lateral Raise (Hand Height)|Rolle auf Höhe der hängenden Hand, dann ist es schon unten schwer.
+latcuff|Seitheben am Kabel mit Handschlaufe|k|S||lat|Cuffed Lateral Raise (Cable);Cuffed Cable Lateral Raise|Schlaufe ums Handgelenk statt Griff, die Hand bleibt locker.
+latpart|Seitheben mit halbem Weg|d|S||lat|Partial Lateral Raise (Dumbbell);Lateral Raise Partials|Nur die untere Hälfte der Bewegung, dafür etwas schwerer.
+latcabpart|Seitheben am Kabel mit halbem Weg|k|S||lat|Partial Lateral Raise (Cable)|Nur die untere Hälfte der Bewegung.
+latinc|Seitheben bäuchlings auf der Schrägbank|d|S|||Chest Supported Lateral Raise (Dumbbell);Incline Lateral Raise (Dumbbell);Prone Incline Lateral Raise|Brust auf die Schrägbank legen, so hilft kein Schwung.
+latmone|Einarmiges Seitheben an der Maschine|k|S||lat|Single Arm Lateral Raise (Machine)|Eine Seite arbeitet, die andere Hand hält sich fest.
+latband|Seitheben mit Band|b|S||lat|Lateral Raise (Band);Band Lateral Raise|Auf dem Band stehen, Arme fast gestreckt.|nw
+frontspider|Frontheben bäuchlings auf der Schrägbank|d|S|||Spider Front Raises;Spider Front Raise;Prone Incline Front Raise|Brust auf die Schrägbank legen, Arme hängen senkrecht.
+frontrope|Frontheben am Kabel mit Seil|k|S||front|Front Raise - Rope (Cable);Rope Front Raise (Cable)|Rücken zum Kabel, Seil zwischen den Beinen greifen.
+rearone|Einarmige Reverse Fliegende am Kabel|k|S|R|rear|Single Arm Rear Delt Fly (Cable);Single Arm Reverse Fly (Cable)|Rolle auf Schulterhöhe, der Arm bleibt fast gestreckt.
+rearmone|Einarmiger Reverse Butterfly|k|S|R|rear|Single Arm Rear Delt Fly (Machine);Single Arm Reverse Pec Deck|Eine Seite arbeitet, die Brust bleibt am Polster.
+rearlie|Reverse Fliegende im Liegen|d|S|R||Lying Rear Lateral Raise;Lying Rear Delt Raise (Dumbbell)|Bäuchlings auf eine Bank legen, Arme hängen neben der Bank.
+rearband|Reverse Fliegende mit Band|b|S|R|rear|Reverse Fly (Band);Rear Delt Fly (Band)|Band auf Schulterhöhe befestigen, Arme fast gestreckt.|nw
+rearrowcab|Rudern für die hintere Schulter am Kabel|k|S|R|face|Rear Delt Row (Cable);Cable Rear Delt Row|Breiter Griff, Ellenbogen auf Schulterhöhe nach hinten.
+faceband|Face Pulls mit Band|b|S|R|face|Face Pull (Band);Band Face Pull|Band auf Gesichtshöhe befestigen.|nw
+uprowez|Aufrechtes Rudern mit SZ-Stange|l|S|Z|upright|Upright Row (EZ Bar)|Griff etwa schulterbreit, Ellenbogen höchstens auf Schulterhöhe.
+uprowsm|Aufrechtes Rudern an der Multipresse|k|S|Z|upright|Upright Row (Smith Machine)|Griff etwa schulterbreit, Ellenbogen höchstens auf Schulterhöhe.
+kelso|Kelso Shrug|d|R|S||Kelso Shrug;Kelso Shrugs;Kelso Shrug (Dumbbell);Chest Supported Shrug|Brust auf die Schrägbank legen, Arme bleiben die ganze Zeit gestreckt.
+kelsom|Kelso Shrug an der Rudermaschine|k|R|S||Kelso Shrug (Machine);Kelso Shrug (Cable)|Brust ans Polster, Arme bleiben die ganze Zeit gestreckt.
+shrugin|Shrug-in am Kabel|k|R|S||Cable Paused Shrug-in;Cable Shrug-in;Shrug-in (Cable)|Zwei Rollen etwa auf Hüfthöhe, seitlich weit auseinander.
+shrugbeh|Schulterheben hinter dem Rücken|l|R||shrug|Behind The Back Shrug;Behind The Back Shrug (Barbell)|Stange hinter dem Körper aus der Ablage nehmen.
+shrugpow|Power Shrug|l|R|H||Power Shrug;Power Shrug (Barbell)|Leichte Vorlage aus der Hüfte, Arme bleiben lang.
+shrugsm|Schulterheben an der Multipresse|k|R||shrug|Shrug (Smith Machine)|Stange auf Höhe der Oberschenkel, Arme gestreckt.
+shrugtrap|Schulterheben mit Trap-Bar|l|R||shrug|Shrug (Trap Bar);Trap Bar Shrug|In der Mitte stehen, Griffe seitlich, Arme gestreckt.
+shruginc|Schulterheben auf der Schrägbank|d|R|S||Incline Shrug (Dumbbell);Incline Dumbbell Shrug|Brust auf die Schrägbank legen, Schultern nach oben hinten ziehen.
+latrow|Einarmiges Latrudern am Kabel|k|R|Z|seatrow|Single Arm Lat Cable Row;Single Arm Lat Row (Cable);Lat Focused Cable Row;Cable Lat Row|Rolle etwas über Hüfthöhe, Ellenbogen eng am Körper Richtung Hüfte ziehen.
+rowcabneut|Rudern am Kabel mit neutralem Griff|k|R|Z|seatrow|Seated Row - Neutral Grip (Cable);Neutral Grip Seated Cable Row|Schulterbreiter Parallelgriff, Handflächen zueinander.
+rowcabunder|Rudern am Kabel im Untergriff|k|R,Z||seatrow|Seated Row - Underhand (Cable);Underhand Seated Cable Row;Reverse Grip Cable Row|Handflächen nach oben, Ellenbogen eng am Körper.
+rowcabrope|Rudern am Kabel mit Seil|k|R|Z|seatrow|Seated Row - Rope (Cable);Rope Cable Row|Seilenden am Ende der Bewegung auseinanderziehen.
+rowcabhigh|Hohes Rudern am Kabel|k|R|S,Z||High Row (Cable);Kneeling High Row (Cable);Half Kneeling High Row|Rolle über Kopfhöhe, schräg nach unten ziehen.
+rowmone|Einarmiges Rudern an der Maschine|k|R|Z|seatrow|Single Arm Iso Row;Single Arm Row (Machine);Single Arm Seated Row (Machine)|Eine Seite arbeitet, die Brust bleibt am Polster.
+rowmwide|Rudermaschine mit weitem Griff|k|R|S,Z|chestrow|Seated Row - Wide Grip (Machine);Wide Grip Chest Supported Row (Machine);Wide Grip Row (Machine)|Die breiten Griffe nehmen, Ellenbogen gehen nach außen.
+rowmneut|Rudermaschine mit neutralem Griff|k|R|Z|chestrow|Seated Row - Neutral Grip (Machine);Neutral Grip Row (Machine)|Handflächen zueinander, Ellenbogen nah am Körper.
+trowwide|T-Bar-Rudern mit weitem Griff|l|R|S,Z|bentrow|T Bar Row - Wide Grip;Wide Grip T-Bar Row|Breite Griffe, Ellenbogen gehen nach außen.
+trowclose|T-Bar-Rudern mit engem Griff|l|R|Z|bentrow|T Bar Row - Close Grip;Close Grip T-Bar Row|V-Griff unter die Stange, Ellenbogen eng am Körper.
+rowbbwide|Langhantelrudern mit weitem Griff|l|R|S,Z|bentrow|Bent Over Row - Wide Grip (Barbell);Wide Grip Barbell Row|Breiter Griff, Stange zur unteren Brust ziehen.
+helms|Helms Row|d|R|Z|bentrow|Helms Row;Helms Row (Dumbbell)|Oberste Brust an der Lehne der Schrägbank abstützen, Beine bleiben stehen.
+dbrowunder|Kurzhantelrudern im Untergriff|d|R,Z||bentrow|Reverse Grip Dumbbell Row;Bent Over Row - Underhand (Dumbbell)|Handflächen zeigen nach vorn, Ellenbogen eng am Körper.
+dbrowflare|Kurzhantelrudern für den oberen Rücken|d|R|S,Z|chestrow|Upper Back Row (Dumbbell);Flared Elbow Dumbbell Row|Brust auf der Schrägbank, Ellenbogen gehen weit nach außen.
+sealdb|Seal Row mit Kurzhanteln|d|R|Z|chestrow|Seal Row (Dumbbell)|Bäuchlings auf einer erhöhten Bank, Arme hängen frei.
+pdmag|Latzug mit weitem Parallelgriff|k|R|Z|pulldown|Lat Pulldown - Wide Neutral Grip (Cable);MAG Grip Lat Pulldown;Lat Pulldown (MAG Grip)|Breiter Griff, Handflächen zueinander.
+pdkneel|Einarmiger Latzug im Knien|k|R|Z||Half Kneeling Lat Pulldown;Single Arm Lat Pulldown - Kneeling (Cable);Kneeling Lat Pulldown|Ein Knie am Boden, Rolle hoch, Ellenbogen zur Hüfte ziehen.
+pdplate|Latzug-Maschine mit Scheiben|k|R|Z|pulldown|Lat Pulldown (Plate Loaded);Hammer Lat Pulldown|Oberschenkel fest unter das Polster, Griffe zur oberen Brust.
+pdcross|Latzug über Kreuz am Kabelturm|k|R|Z|pulldown|Cross Cable Lat Pulldown;Crossover Lat Pulldown;Double Cable Lat Pulldown|Rechte Hand greift das linke Kabel und umgekehrt, Ellenbogen zur Hüfte.
+pdassneut|Neutrale Klimmzüge mit Unterstützung|k|R|Z|chinup|Pull-Up (Neutral Grip, Assisted);Neutral Grip Pull Up (Assisted)|Handflächen zueinander. Mehr Gewicht heißt mehr Hilfe.
+puwideass|Weite Klimmzüge mit Unterstützung|k|R|Z|pullup|Wide Grip Pull Up (Assisted)|Breiter Griff. Mehr Gewicht heißt mehr Hilfe.
+puclose|Enge Klimmzüge|b|R|Z|pullup|Close Grip Pull Up;Pull Up - Close Grip|Hände enger als die Schultern, Handflächen nach vorn.
+puring|Klimmzüge an Ringen|b|R|Z|pullup|Ring Pull Up|Ringe dürfen sich mitdrehen, Schultern tief halten.
+puarch|Bogenschützen-Klimmzüge|b|R|Z|pullup|Archer Pull Up|Ein Arm zieht, der andere bleibt lang und stützt nur.|nw
+putempo|Klimmzüge mit Pause oben|b|R|Z|pullup|Paused Pull Up;Tempo Pull Up|Oben eine Sekunde halten, langsam ablassen.
+invunder|Rudern an der Stange im Untergriff|b|R,Z||invrow|Inverted Row - Underhand;Reverse Grip Inverted Row|Handflächen zu dir, Körper ganz gerade.|nw
+pullone|Einarmige Überzüge am Kabel|k|R||strpull|Single Arm Straight Arm Pulldown;Single Arm Pullover (Cable);Single Arm Lat Prayer|Ein Griff, Arm fast gestreckt, Hand zur Hosentasche.
+pulllie|Überzüge am Kabel im Liegen|k|R|B|lpull|Lying Cable Pullover;Lying Pullover (Cable);Incline Pullover (Cable)|Bank mit dem Kopfende vor das Kabel stellen, Rolle unten.
+pullband|Überzüge mit Band|b|R||strpull|Straight Arm Pulldown (Band);Band Pullover|Band oben befestigen, Arme fast gestreckt.|nw
+rdldef|Rumänisches Kreuzheben mit Erhöhung|l|H,G|R|rdl|Deficit Romanian Deadlift;Romanian Deadlift - Deficit (Barbell)|Auf einer flachen Scheibe stehen, damit die Stange tiefer kommt.
+rdlwide|Rumänisches Kreuzheben mit weitem Griff|l|H,G|R|rdl|Snatch Grip Romanian Deadlift;Romanian Deadlift - Snatch Grip (Barbell)|Breiter Griff, die Stange bleibt nah an den Beinen.
+rdlpause|Rumänisches Kreuzheben mit Pause|l|H,G|R|rdl|Paused Romanian Deadlift;Romanian Deadlift (Paused)|Unten in der Dehnung zwei Sekunden halten.
+rdltrap|Rumänisches Kreuzheben mit Trap-Bar|l|H,G|R|rdl|Romanian Deadlift (Trap Bar);Trap Bar Romanian Deadlift|In der Mitte stehen, Hüfte weit zurück.
+rdltrapst|Trap-Bar-Kreuzheben im versetzten Stand|l|H,G|R|rdl|B-Stance Romanian Deadlift (Trap Bar)|Ein Fuß trägt fast alles, der andere steht nur mit der Spitze dahinter.
+rdlkb|Rumänisches Kreuzheben mit Kettlebell|d|H,G|R|rdl|Romanian Deadlift (Kettlebell)|Kettlebell nah an den Beinen führen, Hüfte weit zurück.
+stiffdb|Kreuzheben mit gestreckten Beinen und Kurzhanteln|d|H,G|R|rdl|Stiff Leg Deadlift (Dumbbell);Straight Leg Deadlift (Dumbbell)|Knie fast gestreckt, Hanteln nah an den Beinen.
+sumodb|Sumo-Kreuzheben mit Kurzhantel|d|G,H|Q|dead|Sumo Deadlift (Dumbbell)|Breiter Stand, Hantel senkrecht zwischen den Füßen.
+sumokb|Sumo-Kreuzheben mit Kettlebell|d|G,H|Q|dead|Sumo Deadlift (Kettlebell)|Breiter Stand, Kettlebell zwischen den Füßen.
+sumopause|Sumo-Kreuzheben mit Pause|l|G,H|Q,R|dead|Paused Sumo Deadlift;Sumo Deadlift (Paused)|Eine Handbreit über dem Boden zwei Sekunden halten.
+gmsafety|Good Mornings mit Safety-Bar|l|H,G|R|morning|Safety Bar Good Morning;Good Morning (Safety Bar)|Knie leicht gebeugt, Hüfte weit zurück, Rücken gerade.
+backglute|Rückenstrecker für das Gesäß|b|G,H|R|backext|Glute Back Extension;Glute Focused Back Extension;45 Degree Hip Extension|Polster unter der Hüfte, oberer Rücken leicht rund, Gesäß fest anspannen.
+backone|Einbeiniger Rückenstrecker|b|G,H|R|backext|Single Leg Back Extension;Single Leg Hyperextension|Nur ein Fuß ist eingehakt, die Hüfte bleibt gerade.
+curlsitone|Einbeiniger Beinbeuger sitzend|k|H||curlsit|Single Leg Seated Leg Curl;Seated Leg Curl - Single Leg (Machine)|Ein Bein arbeitet, das Oberschenkelpolster sitzt fest.
+nordicband|Nordic Curls mit Band|b|H|G|nordic|Band Assisted Nordic Curl;Nordic Curl (Band)|Das Band hält dich von oben, so gelingt der ganze Weg.|nw
+thrustfeet|Hip Thrust mit erhöhten Füßen|b|G|H|thrust|Feet Elevated Hip Thrust;Hip Thrust - Feet Elevated|Rücken und Füße auf je einer Bank, Hüfte ganz strecken.
+thrustst|Hip Thrust im versetzten Stand|l|G|H|thrust|B-Stance Hip Thrust;B-Stance Hip Thrust (Barbell)|Ein Fuß trägt fast alles, der andere steht nur auf der Ferse.
+thrustband|Hip Thrust mit Band|b|G|H|thrust|Hip Thrust (Band);Banded Hip Thrust|Band um die Oberschenkel, Knie nach außen drücken.|nw
+bridgesm|Beckenheben an der Multipresse|k|G|H|bridge|Glute Bridge (Smith Machine)|Polster um die Stange, Füße nah am Gesäß.
+frogw|Frog Pumps mit Gewicht|d|G|||Frog Pump (Weighted);Frog Pump (Dumbbell);Weighted Frog Pump|Fußsohlen aneinander, Hantel auf der Hüfte halten.
+kickx|Gesäß-Kickback über Kreuz|k|G|||Kickback Crossovers;Kickback Crossover (Cable);Curtsy Kickback (Cable)|Schlaufe am Fuß, das Bein zieht schräg nach hinten außen.
+kickband|Gesäß-Kickback mit Band|b|G|H|kick|Glute Kickback (Band);Banded Glute Kickback|Band um die Knöchel, an der Wand abstützen.|nw
+abdlean|Abduktoren vorgebeugt|k|G|||Leaning Hip Abductor (Machine);Hip Abductor - Leaning Forward (Machine);Hip Abduction Lean Forward|An der Abduktorenmaschine mit geradem Rücken nach vorn lehnen.
+sqplatz|Platz Squat|l|Q|G|squat|Platz Squat;Platz Squat (Barbell)|Enger Stand, Fersen erhöht, Knie wandern weit nach vorn, sehr tief.
+sqtempo|Kniebeuge mit langsamem Absenken|l|Q,G|H|squat|Tempo Squat;Squat (Tempo);Tempo Squat (Barbell)|Drei Sekunden senken, dann zügig hoch.
+sqsmfeet|Multipresse-Kniebeuge mit Füßen vorn|k|Q,G||hack|Squat - Feet Forward (Smith Machine)|Füße einen Schritt vor der Stange, Rücken bleibt senkrecht.
+sqfrontsm|Frontkniebeuge an der Multipresse|k|Q|G|fsquat|Front Squat (Smith Machine)|Stange liegt vorn auf den Schultern, Ellenbogen hoch.
+sqheelbb|Langhantel-Kniebeuge mit erhöhten Fersen|l|Q|G|squat|Heel Elevated Squat (Barbell);Barbell Squat - Heels Elevated|Fersen auf einen Keil oder zwei kleine Scheiben, Oberkörper aufrecht.
+sqspan|Spanish Squat|b|Q||airsq|Spanish Squat;Spanish Squat (Band)|Dickes Band in den Kniekehlen, nach hinten lehnen, Schienbeine senkrecht.|nw
+hackrev|Hackenschmidt-Kniebeuge rückwärts|k|G,Q|H||Reverse Hack Squat;Reverse Hack Squat (Machine)|Gesicht zum Polster, Hüfte nach hinten schieben.
+hackclose|Hackenschmidt-Kniebeuge mit engem Stand|k|Q|G|hack|Hack Squat - Close Stance;Narrow Stance Hack Squat|Füße eng und tief auf der Platte, Fersen bleiben unten.
+hackbb|Hackenschmidt-Kniebeuge mit Langhantel|l|Q|G||Hack Squat (Barbell);Barbell Hack Squat|Die Stange steht hinter den Fersen am Boden.
+lpclose|Beinpresse mit engem Stand|k|Q|G|legpress|Leg Press - Close Stance;Narrow Stance Leg Press|Füße hüftbreit oder enger, Fersen bleiben auf der Platte.
+lpwide|Beinpresse mit weitem Stand|k|Q,G|H|legpress|Sumo Leg Press;Wide Stance Leg Press|Füße weit, Spitzen etwas nach außen, Knie folgen den Fußspitzen.
+lplow|Beinpresse mit tiefen Füßen|k|Q|G|legpress|Leg Press - Low Feet;Low Foot Leg Press;Leg Press (Quad Focused)|Füße tief auf der Platte. Nur so tief, wie die Fersen unten bleiben.
+splitffe|Split Squat mit erhöhtem Vorderfuß|d|Q,G||split|Split Squat Front Foot Elevated (Dumbbell);Front Foot Elevated Split Squat|Vorderer Fuß auf einer Scheibe oder Stufe.
+splitffesm|Split Squat an der Multipresse mit erhöhtem Vorderfuß|k|Q,G||split|Split Squat Front Foot Elevated (Smith Machine)|Vorderer Fuß auf einer Scheibe oder Stufe, Stange auf dem Rücken.
+splitdef|Bulgarische Kniebeuge mit Erhöhung|d|Q,G|H|split|Deficit Bulgarian Split Squat;Bulgarian Split Squat - Deficit (Dumbbell)|Vorderer Fuß auf einer Scheibe, hinterer Fuß auf der Bank.
+lungewalkbb|Ausfallschritte im Gehen mit Langhantel|l|Q,G|H|lunge|Walking Lunge (Barbell)|Stange auf dem Rücken, ruhige gleich lange Schritte.
+lungedef|Ausfallschritte rückwärts von der Erhöhung|d|G,Q|H|lunge|Deficit Reverse Lunge;Reverse Lunge - Deficit (Dumbbell)|Auf einer flachen Stufe stehen, weit nach hinten treten.
+stepside|Seitliche Aufsteiger|d|Q,G||stepup|Lateral Step Up (Dumbbell);Lateral Step Up;Side Step Up|Seitlich zur Bank stehen, nur mit dem oberen Bein drücken.
+lelean|Beinstrecker mit zurückgelehntem Oberkörper|k|Q||legext|Leg Extension - Leaning Back (Machine);Leaning Back Leg Extension;Reclined Leg Extension|Lehne weit zurück, Gesäß bleibt auf dem Sitz.
+calfpressone|Einbeiniges Wadenheben an der Beinpresse|k|W|||Single Leg Calf Raise (Leg Press);Single Leg Calf Press|Ein Ballen auf die untere Kante der Platte.
+calfhack|Wadenheben an der Hackenschmidt-Maschine|k|W|||Calf Raise (Hack Squat);Hack Squat Calf Raise|Ballen auf die untere Kante der Platte, Knie fast gestreckt.
+calfmone|Einbeiniges Wadenheben an der Maschine|k|W||calf|Single Leg Calf Raise (Machine);Single Leg Standing Calf Raise (Machine)|Ein Ballen auf der Stufe, Knie gestreckt.
+calfseatone|Einbeiniges Wadenheben sitzend|k|W||calfsit|Single Leg Seated Calf Raise;Seated Calf Raise - Single Leg (Machine)|Ein Ballen auf der Stufe, das Polster liegt auf dem Oberschenkel.
+tibm|Schienbeinheben mit Gewicht|k|W||tib|Tibialis Raise (Machine);Tibialis Raise (Weighted);Tib Bar Raise|Fußspitzen kräftig zum Schienbein ziehen.
+liecab|Curls am Kabel im Liegen|k|Z|||Lying Cable Curl;Lying Bicep Curl (Cable)|Auf dem Rücken vor der unteren Rolle liegen, Füße Richtung Kabel.
+cabez|Curls am Kabel mit SZ-Griff|k|Z||ccurl|Bicep Curl - EZ Bar (Cable);EZ Bar Cable Curl;Bicep Curl - Straight Bar (Cable)|Rolle unten, Ellenbogen bleiben am Körper.
+curlwide|Langhantel-Curls mit weitem Griff|l|Z||curl|Wide Grip Bicep Curl (Barbell);Wide Grip Barbell Curl|Griff weiter als die Schultern, Ellenbogen am Körper.
+curlclose|Langhantel-Curls mit engem Griff|l|Z||curl|Close Grip Bicep Curl (Barbell);Close Grip Bicep Curl (EZ Bar);Close Grip Barbell Curl|Hände enger als die Schultern.
+curlstrict|Curls mit dem Rücken an der Wand|l|Z||curl|Strict Curl;Strict Bicep Curl (Barbell);Strict Curl (EZ Bar)|Rücken und Gesäß bleiben an der Wand, so hilft kein Schwung.
+hamseat|Hammer-Curls im Sitzen|d|Z||curl|Seated Hammer Curl (Dumbbell);Seated Hammer Curl|Rücken an der Lehne, Daumen zeigen nach oben.
+haminc|Hammer-Curls auf der Schrägbank|d|Z||incurl|Incline Hammer Curl (Dumbbell);Incline Hammer Curl|Lehne auf etwa 60 Grad, Daumen zeigen nach oben.
+hampreach|Scott-Hammer-Curls|d|Z||preacher|Preacher Hammer Curl (Dumbbell);Hammer Preacher Curl|Oberarm liegt auf dem Pult, Daumen zeigt nach oben.
+preachbb|Scott-Curls mit Langhantel|l|Z||preacher|Preacher Curl (Barbell - Straight Bar);Straight Bar Preacher Curl|Gerade Stange, unten nicht ganz durchstrecken.
+preachmone|Einarmige Bizepsmaschine|k|Z||preacher|Single Arm Preacher Curl (Machine);Single Arm Bicep Curl (Machine)|Oberarm liegt auf dem Polster, eine Seite arbeitet.
+spiderez|Spider Curls mit SZ-Stange|l|Z|||Spider Curl (EZ Bar);Spider Curl (Barbell)|Bäuchlings auf der Schrägbank, Oberarme senkrecht.
+spidercab|Spider Curls am Kabel|k|Z|||Spider Curl (Cable)|Bank vor die untere Rolle stellen, Oberarme senkrecht.
+inccabcurl|Schrägbank-Curls am Kabel|k|Z||incurl|Incline Curl (Cable);Incline Cable Curl;Incline Bicep Curl (Cable)|Bank zwischen zwei untere Rollen, Arme hängen hinter dem Körper.
+concab|Konzentrations-Curls am Kabel|k|Z|||Concentration Curl (Cable)|Rolle unten, Oberarm am Oberschenkel abstützen.
+revcurlez|Curls im Obergriff mit SZ-Stange|l|Z||curl|Reverse Bicep Curl (EZ Bar);Reverse Curl (EZ Bar)|Handrücken zeigen nach oben, Handgelenk gerade.
+revpreach|Scott-Curls im Obergriff|l|Z||preacher|Reverse Preacher Curl (EZ Bar);Reverse Preacher Curl|Oberarme auf dem Pult, Handrücken nach oben. Leicht laden.
+waiter|Waiter Curl|d|Z||curl|Waiter Curl;Waiter Curl (Dumbbell)|Eine Hantel senkrecht, beide Hände unter der oberen Scheibe.
+wristcab|Unterarm-Curls am Kabel|k|Z||wrist|Wrist Curl (Cable);Cable Wrist Curl|Rolle unten, Unterarme auf den Oberschenkeln ablegen.
+wristbeh|Unterarm-Curls hinter dem Rücken|l|Z|||Behind The Back Wrist Curl (Barbell);Behind The Back Wrist Curl|Stange hinter dem Gesäß halten, nur die Handgelenke bewegen.
+wristroll|Handgelenkroller|d|Z|||Wrist Roller|Arme vor dem Körper, das Seil gleichmäßig auf- und abrollen.
+pinch|Scheiben halten|d|Z|||Plate Pinch;Plate Pinch Hold|Zwei Scheiben mit der glatten Seite nach außen, nur mit Fingern und Daumen halten.|hold
+katana|Katana Extension|k|T||cohext|Katana Extension;Katana Tricep Extension;Katana Extension (Cable)|Kabel schräg hinter dir, der Arm streckt sich nach oben außen, als würdest du ein Schwert ziehen.
+pdinc|Trizepsdrücken am Kabel auf der Schrägbank|k|T|||Incline Pushdown (Cable);Incline Tricep Pushdown (Cable)|Rücken an der Schrägbank, Kabel kommt von hinten oben.
+pdcrossx|Trizepsstrecken über Kreuz am Kabel|k|T||pushdown|Cross Cable Tricep Extension;Crossover Tricep Extension (Cable);Dual Cable Tricep Extension|Rechte Hand greift das linke Kabel und umgekehrt, Arme nach unten außen strecken.
+pdonerev|Einarmiges Trizepsdrücken im Untergriff|k|T||pushdown|Single Arm Reverse Grip Tricep Pushdown;Single Arm Reverse Grip Pushdown (Cable)|Handfläche zeigt nach oben, Ellenbogen bleibt am Körper.
+ohextez|Trizepsstrecken über Kopf mit SZ-Stange|l|T||ohext|Overhead Extension (EZ Bar);Seated Overhead Extension (EZ Bar);French Press;Overhead Tricep Extension (EZ Bar)|Im Stehen oder Sitzen, Ellenbogen zeigen nach oben.
+ohextcabone|Einarmiges Trizepsstrecken über Kopf am Kabel|k|T||cohext|Single Arm Overhead Tricep Extension (Cable);Single Arm Overhead Tricep Extension;Overhead Triceps Extension - Single Arm (Cable)|Rücken zum Kabel, Ellenbogen zeigt nach vorn oben.
+ohextrope|Trizepsstrecken über Kopf mit Seil|k|T||cohext|Overhead Tricep Extension - Rope (Cable);Rope Overhead Tricep Extension|Rücken zum Kabel, Seilenden oben auseinanderziehen.
+ohextm|Trizepsstrecken über Kopf an der Maschine|k|T||ohext|Overhead Tricep Extension (Machine)|Ellenbogen auf dem Polster lassen, ganz strecken.
+ohextband|Trizepsstrecken über Kopf mit Band|b|T||cohext|Overhead Tricep Extension (Band)|Auf dem Band stehen oder es hinter dir befestigen.|nw
+jmsm|JM Press an der Multipresse|k|T|B|skull|JM Press (Smith Machine)|Stange Richtung Kinn senken, Ellenbogen zeigen nach vorn. Leicht beginnen.
+jmdb|JM Press mit Kurzhanteln|d|T|B|skull|JM Press (Dumbbell)|Handflächen zueinander, Hanteln neben das Kinn senken.
+skullinc|Stirndrücken auf der Schrägbank|l|T||skull|Incline Skull Crusher (EZ Bar);Incline Skullcrusher (Barbell);Incline Tricep Extension (EZ Bar)|Bank auf etwa 30 Grad, Stange hinter den Kopf senken.
+skullone|Einarmiges Stirndrücken|d|T||skull|Single Arm Skull Crusher (Dumbbell)|Die freie Hand stützt den Oberarm.
+trimone|Einarmige Trizepsmaschine|k|T||pushdown|Single Arm Tricep Extension (Machine)|Eine Seite arbeitet, der Oberarm bleibt am Polster.
+cgdb|Enges Kurzhantel-Bankdrücken|d|T,B|S|bench|Close Grip Bench Press (Dumbbell);Close Grip Dumbbell Press|Hanteln eng nebeneinander, Ellenbogen nah am Körper.
+situpdecw|Sit-ups auf der Negativbank mit Gewicht|d|A||situp|Decline Sit Up (Weighted);Decline Crunch (Weighted)|Scheibe vor der Brust halten, Füße einhaken.
+crunchcabsit|Crunches am Kabel im Sitzen|k|A|||Seated Cable Crunch;Seated Crunch (Cable)|Rücken zum Kabel, Seil neben den Kopf, nur den Bauch einrollen.
+crunchcabside|Seitliche Crunches am Kabel|k|A|||Side Crunch (Cable);Oblique Crunch (Cable)|Seitlich zum Kabel knien, Rippen zur Hüfte ziehen.
+crunchball|Crunches auf dem Gymnastikball|b|A||crunch|Crunch (Stability Ball);Stability Ball Crunch;Swiss Ball Crunch|Der untere Rücken liegt auf dem Ball, Füße fest am Boden.
+kneerobl|Schräges Knieheben im Hang|b|A||kneeraise|Hanging Oblique Knee Raise;Oblique Hanging Knee Raise|Knie abwechselnd zur rechten und linken Schulter ziehen.
+captknee|Knieheben am Stützgerät|b|A||kneeraise|Knee Raise (Captain's Chair);Captain's Chair Knee Raise|Unterarme auf den Polstern, Becken am Ende einrollen.
+crunchrevinc|Umgekehrte Crunches auf der Negativbank|b|A||revcrunch|Decline Reverse Crunch;Reverse Crunch - Decline|Kopf oben, an der Bank festhalten, Becken einrollen.
+plankup|Vom Unterarmstütz hochdrücken|b|A|T,B|plank|Plank Ups;Plank Up;Up Down Plank|Erst eine, dann die andere Hand aufsetzen und wieder zurück.|nw
+plankjack|Unterarmstütz mit Beinsprung|b|A||plank|Plank Jacks;Plank Jack|Füße auseinander und zusammen springen, Hüfte bleibt ruhig.|nw
+sideplhip|Seitstütz mit Hüftheben|b|A||sidepl|Dynamic Side Plank;Side Plank Hip Dip;Side Plank Hip Lifts|Hüfte langsam senken und wieder heben.
+bodysaw|Unterarmstütz vor und zurück|b|A||plank|Body Saw;Body Saw Plank|Füße auf Gleitern, den ganzen Körper wenige Zentimeter vor und zurück schieben.|nw
+suitmarch|Marschieren mit Kettlebell|d|A|S|carry|Kettlebell Suitcase March;Farmer Carry March In Place;Suitcase March|Auf der Stelle gehen, Knie hoch, Oberkörper bleibt gerade.
+kbpush|Kettlebell-Schwungdrücken|d|S|T,Q|ppress|KB Single Arm Push Press;Push Press (Kettlebell)|Kurz in die Knie, dann mit den Beinen Schwung holen.
+dbpush|Schwungdrücken mit Kurzhanteln|d|S|T,Q|ppress|Push Press (Dumbbell)|Kurz in die Knie, dann mit den Beinen Schwung holen.
+kbthrust|Thruster mit Kettlebells|d|Q,S|G,T|thruster|Double KB Thrusters;Thruster (Kettlebell)|Kettlebells an den Schultern, aus der Kniebeuge direkt hochdrücken.
+kblunge|Ausfallschritte rückwärts mit Kettlebell|d|G,Q|H|lunge|KB Rack Position Reverse Lunge;Reverse Lunge (Kettlebell)|Kettlebell an der Schulter halten, ruhig nach hinten treten.
+neckside|Nackenbeugen zur Seite|b||||Lateral Neck Flexion;Neck Side Flexion;Lateral Neck Curl|Auf der Seite liegen, Kopf langsam heben und senken. Ohne oder mit sehr wenig Gewicht beginnen.
+neckharn|Nackenstrecken mit Geschirr|k||||Neck Extension (Harness);Neck Harness Extension|Sehr leicht beginnen, kleine und langsame Bewegung.
+sprint|Sprints|c||||Sprints;Sprinting;Sprint|Erst gut warm laufen, dann kurze schnelle Strecken mit langen Gehpausen.
+ruck|Gehen mit Rucksack|c||||Rucking;Weighted Walk;Ruck|Mit etwa fünf Kilo beginnen, Rucksack eng am Rücken.
 `.trim().split("\n").map(l=>{ const [id,name,k,p,s,pose,al,set,x] = l.split("|"), M = {B:"Brust",R:"Rücken",S:"Schultern",Z:"Bizeps",T:"Trizeps",Q:"Quadrizeps",H:"Beinbeuger",G:"Gesäß",W:"Waden",A:"Bauch"}, kind = {l:"bar",d:"db",k:"ma",b:"bw",c:"ca"}[k], ms = t => t?t.split(",").map(m=>M[m]):[];
   return {e:{id,name,kind,p:ms(p),s:ms(s),more:true,...(x?{[x]:true}:{}),...(x==="hold"&&kind==="bw"?{nw:true}:{}),...(/mit Unterstützung/.test(name)?{assist:true}:{})},al:al.split(";").map(t=>t.trim()),pose,set}; });
 // Eigene Bewegung und Fehler, wo das Bewegungsbild nicht genau passt: ID | Bewegung | Fehler. „-“ ohne Bild, „^“ nur die Haltung zeigen
@@ -455,6 +651,38 @@ pilates|Mit der Atmung bewegen, klein und sauber.|Die Luft anhalten.
 climb|Mit den Beinen hochdrücken, Arme lang lassen.|Alles aus den Armen ziehen.
 soccer|Locker beginnen, erst nach einigen Minuten sprinten.|Kalt in schnelle Richtungswechsel gehen.
 skate|Seitlich abdrücken, tief bleiben.|Mit gestreckten Knien fahren.
+lu|-Mit fast gestreckten Armen seitlich heben und weiter bis über den Kopf, genauso langsam zurück.|Mit Schwung arbeiten oder zu schwer laden.
+latinc|-Die Arme seitlich bis auf Schulterhöhe heben, kurz halten, langsam senken.|Die Brust von der Bank abheben.
+frontspider|-Die Arme gestreckt nach vorn oben heben, bis sie in Verlängerung des Rumpfs stehen.|Mit Schwung aus dem Rücken helfen.
+rearlie|-Die Arme fast gestreckt zur Seite heben, bis sie auf Höhe des Rückens sind.|Die Schulterblätter stark zusammenziehen, statt aus der Schulter zu heben.
+kelso|-Nur die Schulterblätter nach hinten zusammenziehen, kurz halten, wieder weit nach vorn lassen.|Die Ellenbogen beugen und daraus Rudern machen.
+kelsom|-Nur die Schulterblätter nach hinten zusammenziehen, kurz halten, wieder weit nach vorn lassen.|Die Ellenbogen beugen und daraus Rudern machen.
+shrugin|-Die Schultern nach oben und zur Mitte ziehen, eine Sekunde halten, langsam ablassen.|Mit den Armen ziehen.
+shrugpow|-Mit einem kleinen Hüftstoß die Schultern kräftig zu den Ohren ziehen, kontrolliert ablassen.|Mit den Armen ziehen oder den Rücken rund werden lassen.
+shruginc|-Die Schultern schräg nach oben hinten ziehen, kurz halten, langsam ablassen.|Die Ellenbogen beugen.
+rowcabhigh|-Die Griffe schräg nach unten zur unteren Brust ziehen, Schulterblätter zusammen, langsam zurück.|Den Oberkörper mit nach hinten werfen.
+pdkneel|-Den Ellenbogen seitlich am Körper nach unten zur Hüfte ziehen, oben den Rücken lang werden lassen.|Zur Seite kippen, um Gewicht zu bewegen.
+frogw|-Die Knie fallen nach außen, die Hüfte ganz strecken, oben kurz halten.|Ins Hohlkreuz drücken.
+kickx|-Das Bein gestreckt schräg nach hinten außen führen, kurz halten, langsam zurück.|Das Becken mitdrehen.
+abdlean|-Die Knie nach außen drücken, kurz halten, langsam schließen.|Mit Schwung auseinanderreißen.
+hackrev|-Die Hüfte weit nach hinten schieben, tief gehen, über die Fersen hochdrücken.|Den unteren Rücken rund werden lassen.
+hackbb|-Mit geradem Rücken aus den Beinen aufstehen, die Stange bleibt nah hinter den Beinen.|Den Rücken runden, weil die Fersen abheben.
+calfpressone|-Die Ferse tief sinken lassen, dann über den Ballen ganz strecken, oben kurz halten.|Kleine, wippende Bewegungen.
+calfhack|-Die Fersen tief sinken lassen, dann über die Ballen ganz strecken, oben kurz halten.|Die Knie mitbeugen.
+liecab|-Die Hände zur Stirn beugen, Oberarme bleiben neben dem Körper, langsam strecken.|Die Ellenbogen vom Boden abheben.
+spiderez|-Beugen, bis die Unterarme senkrecht stehen, langsam ganz strecken.|Die Oberarme nach hinten ziehen.
+spidercab|-Beugen, bis die Hände auf Schulterhöhe sind, langsam ganz strecken.|Die Oberarme nach hinten ziehen.
+concab|-Die Hand zur Schulter beugen, oben kurz halten, langsam strecken.|Mit dem Oberkörper nachhelfen.
+wristbeh|-Die Stange in die Finger rollen lassen, dann die Handgelenke einrollen.|Mit den Armen ziehen.
+wristroll|-Abwechselnd mit beiden Händen aufrollen, genauso langsam wieder ablassen.|Das Gewicht einfach fallen lassen.
+pinch|-Aufrecht stehen und die Scheiben fest zusammendrücken, bis der Griff fast nachgibt. Vorher absetzen.|Die Füße unter den Scheiben stehen lassen.
+pdinc|-Die Arme nach unten strecken, bis die Ellenbogen gerade sind, langsam zurück.|Die Oberarme mitbewegen.
+crunchcabsit|-Den Bauch einrollen, Rippen Richtung Becken, langsam wieder aufrichten.|Nur aus der Hüfte beugen.
+crunchcabside|-Schräg zur Seite einrollen, kurz halten, langsam zurück.|Mit dem Arm ziehen.
+neckside|-Den Kopf langsam seitlich zur Schulter heben, langsam zurück, dann die Seite wechseln.|Ruckartige Bewegungen.
+neckharn|-Den Kopf langsam aus leichter Beugung aufrichten, kurz halten, langsam zurück.|Den Nacken ganz nach hinten überstrecken.
+sprint|Kurze Strecken schnell laufen, dazwischen gehen, bis der Atem wieder ruhig ist.|Kalt mit voller Kraft starten.
+ruck|Zügig gehen, Oberkörper aufrecht, kleine Schritte bergab.|Gleich mit viel Gewicht beginnen.
 `.trim().split("\n").map(l=>{ const [id,m,x] = l.split("|"), f = /^[-^]/.test(m)?m[0]:""; return [id,{m:f?m.slice(1):m,x,f}]; }));
 // Bewegungsbilder der ersten Übungen
 const POSE_OF = Object.fromEntries("bench:bench incbench:incline cgbench:bench dbbench:bench incdb:incline chestpress:mpress fly:fly dip:dip pushup:pushup ohp:ohp dbohp:ohp shpress:sohp lat:lat cablelat:lat reardelt:rear facepull:face pullup:pullup chinup:chinup pulldown:pulldown row:bentrow dbrow:onerow cablerow:seatrow chestrow:chestrow deadlift:dead sumo:dead rdl:rdl squat:squat frontsquat:fsquat hack:hack legpress:legpress split:split lunge:lunge legext:legext legcurl:curllie hipthrust:thrust calf:calf curl:curl dbcurl:curl hammer:curl cablecurl:ccurl pushdown:pushdown skull:skull ohext:cohext crunch:ccrunch legraise:legraise dbrdl:rdl goblet:goblet stepup:stepup smithsquat:squat legcurlsit:curlsit backext:backext abduct:abduct glutebridge:bridge dbcalf:calf calfsit:calfsit pecdeck:fly dbfly:lfly inccp:mpress trow:bentrow pullover:strpull shrug:shrug dbrear:bentrear preacher:preacher incurl:incurl dbext:ohext benchdip:bdip situp:crunch abwheel:wheel airsquat:airsq bwlunge:lunge bridge:bridge invrow:invrow pike:pike superman:superman bwcalf:calf boxjump:boxj broadjump:jump pushpress:ppress swing:swing".split(" ").map(t=>t.split(":")));

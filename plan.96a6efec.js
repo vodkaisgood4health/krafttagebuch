@@ -65,8 +65,9 @@ function prefer(slots, comp, iso) { // comp und iso: "" normal, "more" bevorzugt
     if (comp==="more"&&iso!=="more"&&t==="iso"&&TO_COMP[k]) return TO_COMP[k]; if (iso==="more"&&comp!=="more"&&t==="sec"&&TO_ISO[k]) return TO_ISO[k]; return k; });
   return [...new Set(S)].filter(Boolean);
 }
-const cfgMin = c => { const n = c.sets+(c.back?.sets||0); return isCa(c.id) ? (c.sets*c.lo*60+(c.sets-1)*(c.rest||0))/60 : n*((c.sp||(c.ss?0:c.rest))+40)/60; };
-const dayMin = d => { const n = c => c.sets+(c.back?.sets||0), p = d.ex.some(c=>c.ss)?pauses(d.ex.map(c=>({id:c.id,cfg:c,sets:Array.from({length:n(c)},()=>({}))}))):d.ex.map(c=>n(c)*(c.rest||120)); return d.ex.reduce((a,c,i)=>a+(isCa(c.id)?cfgMin(c):(n(c)*40+p[i])/60),0); };
+const dropSec = c => c.last==="drop"?(c.drops||1)*40:0;
+const cfgMin = c => { const n = c.sets+(c.back?.sets||0); return isCa(c.id) ? (c.sets*c.lo*60+(c.sets-1)*(c.rest||0))/60 : (n*((c.sp||(c.ss?0:c.rest))+40)+dropSec(c))/60; };
+const dayMin = d => { const n = c => c.sets+(c.back?.sets||0), p = d.ex.some(c=>c.ss)?pauses(d.ex.map(c=>({id:c.id,cfg:c,sets:Array.from({length:n(c)},()=>({}))}))):d.ex.map(c=>n(c)*(c.rest||120)); return d.ex.reduce((a,c,i)=>a+(isCa(c.id)?cfgMin(c):(n(c)*40+dropSec(c)+p[i])/60),0); };
 // Ausdauerminuten pro Durchlauf. Die WHO nennt 150 bis 300 Minuten moderat oder die Hälfte davon anstrengend.
 const caMin = days => days.reduce((a,d)=>a+d.ex.filter(c=>isCa(c.id)).reduce((b,c)=>b+(c.sets>1?2*c.sets*c.lo:(c.lo+c.hi)/2),0),0);
 
@@ -109,16 +110,17 @@ function buildPlan({days=4,goal="both",equip="full",time=60,focus=[],comp="",iso
   return {type:"program",name:`${neu&&!MIX[goal]?"Einstieg":nm}, ${N} ${N===1?"Tag":"Tage"}`,days:out,...(goal==="keep"?{mode:"keep"}:{})};
 }
 // Auf Erhalt umstellen: gleiche Übungen, gleiches Gewicht, etwa die Hälfte der Sätze
-const keepPlan = p => ({...JSON.parse(JSON.stringify(p)),mode:"keep",name:p.name.replace(/ \(Erhalt\)$/,"")+" (Erhalt)",block:0,days:p.days.map(d=>({...d,ex:d.ex.map(({back,...c})=>({...c,sets:isCa(c.id)?c.sets:Math.min(2,Math.max(1,Math.ceil(c.sets/2))),prog:"keep"}))}))});
+const keepPlan = p => ({...JSON.parse(JSON.stringify(p)),mode:"keep",name:p.name.replace(/ \(Erhalt\)$/,"")+" (Erhalt)",block:0,days:p.days.map(d=>({...d,ex:d.ex.map(({back,last,drops,...c})=>({...c,sets:isCa(c.id)?c.sets:Math.min(2,Math.max(1,Math.ceil(c.sets/2))),prog:"keep"}))}))});
 
 /* ---------- Übungen an fremden Namen erkennen ---------- */
 const EQ_WORDS = [["ca",/running|treadmill|cycling|elliptical|laufen|joggen|radfahren|ergometer|crosstrainer|schwimmen|swimming/],["bar",/barbell|langhantel|\blh\b|ez[- ]?bar|sz/],["db",/dumbbell|kurzhantel|\bkh\b|kettlebell/],["ma",/cable|machine|smith|kabel|maschine|gerät|multipresse/],["bw",/bodyweight|body weight|weighted|assisted|körpergewicht/]];
 const kindOf = s => EQ_WORDS.find(([,r])=>r.test(s.toLowerCase()))?.[0];
 const base = s => s.toLowerCase().replace(/\(.*?\)/g," ").replace(/barbell|dumbbell|langhantel|kurzhantel|\b(lh|kh)\b/g," ").replace(/[^a-zäöüß]+/g," ").replace(/\b(\w{4,})s\b/g,"$1").trim();
+const noGear = s => nameKey(s).split(" ").filter(w=>!/^(barbell|dumbbell|cable|machine|langhantel|kurzhantel|kabel|maschine|lh|kh|weighted|bodyweight)$/.test(w)).join(" ");
 function matcher(custom=[]) {
-  const T = []; for (const e of [...EXERCISES,...custom]) for (const n of [e.name,...(ALIAS[e.id]||[])]) T.push({id:e.id,raw:n.toLowerCase().trim(),b:base(n),k:e.kind});
+  const T = []; for (const e of [...EXERCISES,...custom]) for (const n of [e.name,...(ALIAS[e.id]||[])]) T.push({id:e.id,raw:n.toLowerCase().trim(),key:nameKey(n),k2:noGear(n),b:base(n),k:e.kind});
   return name => {
-    const raw = name.toLowerCase().trim(), b = base(name), k = kindOf(name), hit = T.find(t=>t.raw===raw)||T.find(t=>t.b===b&&(!k||t.k===k));
+    const raw = name.toLowerCase().trim(), b = base(name), k = kindOf(name), k0 = nameKey(name), k2 = noGear(name), fit = t => !k||t.k===k, hit = T.find(t=>t.raw===raw)||T.find(t=>t.key===k0)||T.find(t=>t.k2===k2&&fit(t))||T.find(t=>t.b===b&&(!k||t.k===k));
     return hit?.id||null;
   };
 }
@@ -131,6 +133,7 @@ function parsePlan(text, custom=[]) {
   for (let line of text.split(/\r?\n/)) {
     line = line.replace(/^[\s\-*•#>|]+|[*_|]+/g," ").replace(/^\s*\d+[.)]\s+/,"").trim(); if (!line) continue;
     const ab = line.match(/^([A-H])\d[.):]?\s+(?=.*\d\s*[x×*])/); if (ab) line = line.slice(ab[0].length); // „A1) Bankdrücken 4x6“ und „A2) Rudern 4x8“ gehören zusammen
+    line = line.replace(/(\d\s*(?:x|×|\*|sätze?|sets?)\s*)(?:amrap|max\b)/i,"$18-20 AMRAP"); // „3 x AMRAP“
     const m = line.match(/(\d{1,2})\s*(?:x|×|\*|sätze?\s*(?:mit|à|a|zu|x)?|sets?\s*(?:of|x)?)\s*(\d{1,2})(?:\s*(?:-|–|bis|to)\s*(\d{1,2}))?/i);
     const mi = !m&&line.match(/(\d{1,3})(?:\s*(?:-|–|bis)\s*(\d{1,3}))?\s*min/i), cid = mi&&find(line.slice(0,mi.index).replace(/[:,\-–(]+\s*$/,"").trim()||line.slice(mi.index+mi[0].length).trim()); // „Laufen 30 min“
     if (cid&&isCa(cid)) { if (!d) { d = {id:"t0",name:"Tag 1",ex:[]}; days.push(d); } d.ex.push({id:cid,sets:1,lo:+mi[1],hi:Math.max(+mi[1],+(mi[2]||mi[1])),rir:2,rest:0}); grp = null; continue; }
@@ -142,6 +145,7 @@ function parsePlan(text, custom=[]) {
     d.ex.push({id,sets:Math.max(1,Math.min(10,+m[1])),lo,hi,rir:rir?Math.min(5,+rir[1]):2,rest:rest?Math.min(900,+rest[1]*(/min/i.test(rest[2])?60:1)):120});
     const eg = line.match(/\(\s*(\d{1,2}\s*[-–]\s*\d{1,2}(?:\s*[,\/]\s*\d{1,2}\s*[-–]\s*\d{1,2})+)\s*\)/); // „2x6-10 (6-8, 8-10)“: eigener Bereich je Satz
     if (eg) { const c = d.ex.at(-1); if (c.sets>1) setRg(c,eg[1].split(/[,\/]/).map(x=>x.split(/[-–]/).map(Number)).map(([a,b])=>({lo:Math.max(1,Math.min(a,b)),hi:Math.max(a,b,1)})).slice(0,c.sets)); }
+    if (/amrap|so viele wie möglich/i.test(line)||line[m.index+m[0].length]==="+") d.ex.at(-1).last = "am"; else if (/\bdrop/i.test(line)) { const c = d.ex.at(-1); c.last = "drop"; if (/(2|zwei|two)\s*x?\s*drop/i.test(line)) c.drops = 2; }
     if (ab&&ab[1]===grp) d.ex.at(-2).ss = "1"; if (ab&&/wechsel|altern/i.test(line)) d.ex.at(-1).sp = Math.min(600,rest?d.ex.at(-1).rest:90); grp = ab?ab[1]:null;
   }
   for (const d of days) d.ex.forEach((c,i)=>{ if (!c.ss&&!d.ex[i-1]?.ss) delete c.sp; });
@@ -182,7 +186,7 @@ function importCSV(text, custom=[], lbs=false, asCa=[]) { // asCa: Namen, die au
     const start = d.getTime(), key = "s-"+start, end = hevy?csvDate(g("e"))?.getTime():(m=>m?start+((+m[1]||0)*60+(+m[2]||0))*6e4:null)(g("du").match(/^(?:(\d+)h)?\s*(?:(\d+)m)?$/));
     const s = S[key] ||= {type:"s",id:key,date:iso(d),start,end:end||null,dayId:null,name:g("t")||"Training",bw:null,src:hevy?"Hevy":"Strong",ex:[],wn:g("wn")};
     let e = s.ex.find(e=>e.id===id); if (!e) s.ex.push(e = {id,note:"",sets:[]}); if (g("n")&&!e.note) e.note = g("n").slice(0,500);
-    const rpe = csvNum(g("p")); e.sets.push({w,r:Math.round(reps),rir:rpe>=5&&rpe<=10?Math.min(5,Math.round(10-rpe)):/fail|^f$/.test(o)?0:null,warm:/warm|^w$/.test(o),done:true}); if (isC) { const x = e.sets.at(-1), km = csvNum(g("km"))*(/mile/.test(H[C.km]||"")?1.609:1); Object.assign(x,{w:0,r:Math.max(1,Math.round(sec/60)),rir:null}); if (km>0) x.km = Math.round(km*100)/100; }
+    const rpe = csvNum(g("p")); e.sets.push({w,r:Math.round(reps),rir:rpe>=5&&rpe<=10?Math.min(5,Math.round(10-rpe)):/fail|^f$/.test(o)?0:null,warm:/warm|^w$/.test(o),done:true,.../drop|^d$/.test(o)?{drop:true}:{}}); if (isC) { const x = e.sets.at(-1), km = csvNum(g("km"))*(/mile/.test(H[C.km]||"")?1.609:1); Object.assign(x,{w:0,r:Math.max(1,Math.round(sec/60)),rir:null}); if (km>0) x.km = Math.round(km*100)/100; }
   }
   const list = Object.values(S).sort((a,b)=>a.start-b.start); return {app:hevy?"Hevy":"Strong",sessions:list,neu,skipped,hold:Object.keys(hold),unitUnknown:!known,known:names.size-neu.length};
 }
@@ -203,7 +207,7 @@ function exportCSV(sessions, days, exMap, strong) {
   L.push(strong?"Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE":"Datum;Training;Übung;Satz;Aufwärmen;Gewicht kg;Wiederholungen;In Reserve;Geschätztes Maximum;Notiz zur Übung;Notiz zum Tag;Schlaf;Energie;Markierungen;Minuten;Kilometer;Puls;Körpergewicht;Körperfett %;Sekunden gehalten");
   for (const s of sessions) for (const e of s.ex) e.sets.filter(x=>x.done&&x.r>0).forEach((x,i)=>{
     const t = new Date(s.start||day(s.date).getTime()), m = s.end&&s.start?Math.max(1,Math.round((s.end-s.start)/6e4)):60, n = exMap[e.id]?.name||e.id, d = by[s.date]||{};
-    L.push(strong?[`${s.date} ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`,s.name,m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`,ALIAS[e.id]?.[0]||n,x.warm?"W":i+1-e.sets.slice(0,i).filter(y=>y.warm).length,x.w||0,isCa(e.id)||isHold(e.id)?0:x.r,isCa(e.id)?x.km||0:0,isCa(e.id)?x.r*60:isHold(e.id)?x.r:0,e.note||"",d.note||"",x.rir==null?"":10-x.rir].map(q).join(",")
+    L.push(strong?[`${s.date} ${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`,s.name,m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`,ALIAS[e.id]?.[0]||n,x.warm?"W":x.drop?"D":i+1-e.sets.slice(0,i).filter(y=>y.warm).length,x.w||0,isCa(e.id)||isHold(e.id)?0:x.r,isCa(e.id)?x.km||0:0,isCa(e.id)?x.r*60:isHold(e.id)?x.r:0,e.note||"",d.note||"",x.rir==null?"":10-x.rir].map(q).join(",")
       :[s.date,safe(s.name),safe(n),i+1,x.warm?"ja":"",de(x.w||0),isCa(e.id)||isHold(e.id)?"":x.r,x.rir??"",x.warm||isCa(e.id)||NOLOAD.has(e.id)?"":de(Math.round(e1rm(x.w||0,x.r,x.rir)*10)/10),safe(e.note||""),safe(d.note||""),d.sleep||"",d.energy||"",(d.tags||[]).join(", "),isCa(e.id)?x.r:"",de(x.km),x.hr||"",de(d.bw),de(d.bf),isHold(e.id)?x.r:""].map(q).join(";"));
   });
   return (strong?"":"\ufeff")+L.join("\r\n")+"\r\n";

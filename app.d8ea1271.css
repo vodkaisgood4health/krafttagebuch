@@ -815,6 +815,10 @@ main{overflow-x:hidden}
 .cmode{display:grid;gap:8px;width:100%;text-align:left;padding:14px;border-radius:var(--rk);background:var(--soft);border:2px solid transparent}.cmode[aria-pressed=true]{border-color:var(--data)}.cmode b{font-size:17px}
 .tl{display:flex;align-items:center;gap:5px;overflow:hidden}.tl .ltr{margin:0;font-style:normal}.tl .ltr.b{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--data)}.tl .ps{font:500 12px/1 var(--fb);color:var(--mute);border-top:2px dashed var(--mute);padding-top:4px;margin-top:14px;min-width:38px;text-align:center}
 @media(max-width:350px){.rgs{gap:8px 6px}.rgs .step.s{grid-template-columns:32px minmax(0,1fr) 32px;gap:2px}.rgs .step.s>button{width:32px}.rgs .step.s input{font-size:20px;padding:0}.tl{gap:3px}.tl .ps{min-width:0;font-size:11px}.tl .ltr{width:22px;height:22px}}
+.prows{display:grid}.prow{border-top:1px solid var(--line)}.prow:last-child{border-bottom:1px solid var(--line)}
+.prow>summary,.prow.st{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;cursor:pointer;list-style:none;font-size:16px}.prow.st{cursor:auto;padding:8px 0}.prow.st .step{width:min(178px,56%);flex:none}
+.prow>summary::-webkit-details-marker{display:none}.prow>summary>b{margin-left:auto;text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0}.prow>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 2px 0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.6}.prow[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.pbody{display:grid;gap:12px;padding:2px 0 16px}.spc{white-space:normal}
 /* Platz für die Bedienleiste des Handys am unteren Rand */
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 :root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0}

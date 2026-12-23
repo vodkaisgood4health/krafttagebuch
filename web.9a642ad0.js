@@ -3,7 +3,7 @@ self.KTB = (() => {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1, android = /Android/.test(ua);
   // Nummer der iOS-Fassung steht nur in Safari verlässlich bei "Version/". Chrome meldet sie unter "OS"
   const ver = +(ua.match(/Version\/(\d+)/)||ua.match(/OS (\d+)_/)||[0,18])[1], chrome = /CriOS/.test(ua), other = /FxiOS|EdgiOS|DuckDuckGo/.test(ua);
-  const k = {v:"1b6b8fa7", ios:ios&&ver, chrome, brave:!!navigator.brave, inapp:ios&&(!!navigator.brave||other)||ios&&!chrome&&!/Version\/\d+.*Safari\//.test(ua), phone:ios||android, app:matchMedia("(display-mode:standalone)").matches||navigator.standalone===true, ask:null,
+  const k = {v:"bdeed52e", ios:ios&&ver, chrome, brave:!!navigator.brave, inapp:ios&&(!!navigator.brave||other)||ios&&!chrome&&!/Version\/\d+.*Safari\//.test(ua), phone:ios||android, app:matchMedia("(display-mode:standalone)").matches||navigator.standalone===true, ask:null,
     dev:(ios?"iPhone oder iPad":android?"Android":"Computer")+(ios||android?matchMedia("(display-mode:standalone)").matches||navigator.standalone===true?", als App":", im Browser":""),
     async install() { const e = k.ask; k.ask = null; if (!e) return; await e.prompt(); if ((await e.userChoice).outcome==="accepted") k.app = true; }};
   addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); if (!ios) k.ask = e; });
