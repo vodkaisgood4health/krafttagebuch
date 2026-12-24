@@ -845,6 +845,9 @@ main{overflow-x:hidden}
 @media(min-width:600px){#panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px!important;align-items:center}#panel>*{grid-column:1/-1}#panel>.ldw{grid-column:1}#panel>.ldw+.duo{grid-column:2}#panel>.ldw:empty{display:none}#panel>.ldw:empty+.duo{grid-column:1/-1}#bb :is(.barbell,svg){max-height:clamp(120px,18vh,190px)}}
 @media(max-height:520px) and (min-width:600px){body:has(#foot:not([hidden])) .w{max-width:780px}.whead .bar{padding-block:0 4px}.hero.whead+.w.stack{padding-top:8px}
 #foot:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;padding-top:8px}#foot>*{margin:0;max-width:none}#foot>.btn,#foot>.row{flex:1 1 0;max-width:420px;width:auto;margin:0;min-height:48px}#foot>.fb{flex:0 1 auto}#rest:not([hidden]){flex:1.3 1 0;padding:0}#rest .tm{font-size:30px}}
+.vs p{display:flex;gap:7px;align-items:flex-start;color:var(--mute);font-size:15px}.vs p .i{flex:none;width:18px;height:18px;margin-top:2px}.vs .up{color:var(--ink)}.vs .up .i{color:var(--good)}
+/* Große Schrift vom Gerät: Leisten mit festem Platz wachsen nicht mit, Umschalter brechen um */
+nav,.cal,.whead,.rirq{-webkit-text-size-adjust:100%;text-size-adjust:100%}.seg{flex-wrap:wrap}.seg button{flex:1 0 auto}#demo{flex-wrap:wrap}
 /* Platz für die Bedienleiste des Handys am unteren Rand */
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 :root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0}

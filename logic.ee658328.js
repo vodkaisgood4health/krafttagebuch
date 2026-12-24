@@ -48,6 +48,32 @@ const rgTxt = (R,sep=", dann ") => R.reduce((L,x)=>{ const l = L.at(-1); if (l&&
 // Gewicht aus Satz k auf den Bereich von Satz j umrechnen (gleiches geschätztes Maximum)
 const rgScale = (c,k,j) => { const R = rgOf(c); if (!R) return 1; const p = i => 1+(R[Math.min(i,R.length-1)].lo+(c.rir??2))/30; return p(k)/p(j); };
 // Doppelte Progression: erst Wiederholungen, dann Gewicht. Immer mit Begründung.
+/* Vergleichbarkeit: Was war vor dieser Übung schon dran, und an welchem Ort? Es gibt keine Umrechnung, nur den Hinweis.
+   Nebenmuskeln zählen mit: Trizeps nach Bankdrücken ist nicht frisch. */
+const MANY = 3; // ab so vielen Sätzen Unterschied davor ist ein Vergleich nicht mehr fair
+const preSets = (L, i, exMap, ex) => L.slice(0,i).reduce((a,e)=>{ const o = exMap[e.id]; return a+(o&&e.id!==ex.id&&[...o.p,...(o.s||[])].includes(ex.p[0])?e.sets.filter(x=>!x.warm&&!x.drop).length:0); },0);
+const sidM = memo(L=>new Map(L.map(s=>[s.id,s])));
+const ctxOf = (sessions, p, ex, exMap) => { const s = sidM(sessions,"sid").get(p.sid), i = s?s.ex.findIndex(e=>e.id===ex.id):-1; return i<0?{pre:0}:{pre:preSets(s.ex.map(e=>({...e,sets:work(e)})),i,exMap,ex),gym:s.gym}; };
+const isDevice = ex => ex.kind==="ma"; // dieselbe Zahl heißt am Gerät im anderen Studio etwas anderes
+function unlike(now, then, ex) { const L = []; if (Math.abs(now.pre-then.pre)>=MANY) L.push(`davor ${now.pre} statt ${then.pre} Sätze für ${ex.p[0]}`); if (isDevice(ex)&&now.gym&&then.gym&&now.gym!==then.gym) L.push("Gerät in einem anderen Studio"); return L; }
+// Verlauf, auf den sich ein Vorschlag stützen darf: gleiches Gerät, und ein schwächerer Tag nach viel Vorarbeit zählt nicht als Rückschritt
+function fairHist(hist, sessions, ex, exMap, gym) {
+  let H = hist, note = ""; const c = p => ctxOf(sessions,p,ex,exMap);
+  if (isDevice(ex)&&gym&&H.length) { const here = H.filter(p=>{ const g = c(p).gym; return !g||g===gym; }); if (here.length) H = here; else note = "An diesem Ort machst du die Übung zum ersten Mal. Am anderen Gerät kann sich das Gewicht anders anfühlen."; }
+  const a = H.at(-1), b = H.at(-2); if (a&&b&&a.v<b.v) { const x = c(a), y = c(b); if (x.pre-y.pre>=MANY) { H = [...H.slice(0,-2),{...b,date:a.date}]; note = `Das letzte Mal zählt nicht als Rückschritt: ${unlike(x,y,ex)[0]}.`; } }
+  return {hist:H,note};
+}
+// Fortschritt gegenüber dem letzten Mal in einem Satz
+function progressLine(cur, prev, ex, why=[]) {
+  const n = v => String(Math.round(v*100)/100).replace(".",","), top = L => (ex.assist?Math.min:Math.max)(...L.map(x=>x.w||0)), sum = L => L.reduce((a,x)=>a+x.r,0), unit = ex.hold?"Sekunden":ex.kind==="ca"?"Minuten":"Wiederholungen";
+  if (!prev) return {k:"new",t:"Zum ersten Mal gemacht"}; const W = top(cur), P = top(prev), d = (W-P)*(ex.assist?-1:1), r = sum(cur), q = sum(prev), best = L => Math.max(...L.map(x=>e1rm(x.w||1,x.r,x.rir)));
+  let o; if (d>0) o = {k:"up",t:ex.assist?`${n(d)} kg weniger Hilfe`:`${n(d)} kg mehr`};
+  else if (d===0&&cur.length!==prev.length) o = {k:cur.length>prev.length?"up":"same",t:`${W?"Gleiches Gewicht":"Gleiche Übung"}, ${cur.length} statt ${prev.length} ${prev.length===1?"Satz":"Sätze"}`};
+  else if (d===0&&r!==q) o = {k:r>q?"up":"down",t:`${W?"Gleiches Gewicht, ":""}${n(r)} statt ${n(q)} ${unit}`};
+  else if (d===0) { const a = avg(cur.map(x=>x.rir).filter(v=>v!=null)), b = avg(prev.map(x=>x.rir).filter(v=>v!=null)); o = a!=null&&b!=null&&a-b>=.8?{k:"up",t:"Gleiche Leistung mit mehr Reserve"}:{k:"same",t:"Gehalten wie beim letzten Mal"}; }
+  else o = !ex.assist&&!ex.hold&&P>0&&W>0&&best(cur)>=best(prev)*.995?{k:"same",t:"Weniger Gewicht, dafür mehr Wiederholungen"}:{k:"down",t:ex.assist?`${n(-d)} kg mehr Hilfe`:`${n(-d)} kg weniger`};
+  if (why.length) o = {k:o.k==="down"?"odd":o.k,t:`${o.t}. Nicht direkt vergleichbar: ${why.join(", ")}`}; return o;
+}
 function suggest(cfg, ex, hist, today, light) {
   const step = cfg.inc || STEP[ex.kind], n = cfg.sets, bw = ex.kind==="bw";
   const kg = w => String(Math.round(w*100)/100).replace(".",",")+" kg";
@@ -248,10 +274,12 @@ const diagnoseM = memo((s,...a)=>diagnoseOf(s,...a)), daysNo = new WeakMap(); le
 function diagnose(sessions, days, ex, exMap, today) { if (!daysNo.has(days)) daysNo.set(days,++daysN); return diagnoseM(sessions,ex.id+"|"+ex.p+"|"+today+"|"+daysNo.get(days),days,ex,exMap,today); }
 function diagnoseOf(sessions, days, ex, exMap, today) {
   if (!tracks(ex)) return {state:"few", n:0, causes:[]};
-  const h = series(normal(sessions),ex), rec = h.filter(p=>diffDays(p.date,today)<=56).slice(-8);
+  const all = normal(sessions), h = series(all,ex); let rec = h.filter(p=>diffDays(p.date,today)<=56).slice(-8), odd = 0;
+  // Einheiten unter ganz anderen Bedingungen verfälschen den Trend. Sie fallen nur weg, wenn genug vergleichbare bleiben
+  if (rec.length>4) { const C = rec.map(p=>ctxOf(all,p,ex,exMap)), med = C.map(c=>c.pre).sort((a,b)=>a-b)[C.length>>1], g = C.at(-1).gym, L = rec.filter((_,i)=>!unlike(C[i],{pre:med,gym:g},ex).length); if (L.length>=4&&diffDays(L[0].date,L.at(-1).date)>=14) { odd = rec.length-L.length; rec = L; } }
   if (rec.length<4 || diffDays(rec[0].date,rec.at(-1).date)<14) return {state:"few", n:rec.length, causes:[]};
   const slope = slopePerWeek(rec), state = slope>.3?"up":slope<-.3?"down":"flat", causes = [];
-  const more = {span:diffDays(rec[0].date,rec.at(-1).date)/7,unit:h.unit};
+  const more = {span:diffDays(rec[0].date,rec.at(-1).date)/7,unit:h.unit,...(odd?{odd}:{})};
   if (state==="up") return {state,slope,causes,n:rec.length,...more};
   const from = rec[0].date, to = rec.at(-1).date, weeks = Math.max(1,diffDays(from,to)/7), f1 = v=>String(Math.round(v*10)/10).replace(".",",");
   const inR = days.filter(d=>d.date>=from&&d.date<=to), trained = new Set(rec.map(p=>p.date));
@@ -550,7 +578,7 @@ function cleanDoc(id, d) {
     if (Array.isArray(v)) return v.map(x=>walk(x,k,n+1)); const o = {}; for (const q of Object.keys(v)) if (!/^(__proto__|constructor|prototype)$/.test(q)) o[id==="notes"&&n===1?q:q.replace(/[<>"'&`]/g,"")] = walk(v[q],q,n+1); return o; };
   if (!obj(d)||!key(d.type)||KINDOF[id]&&KINDOF[id]!==d.type) return null;
   const o = walk(d,"",0), date = x => /^\d{4}-\d\d-\d\d$/.test(x), exs = L => all(L,e=>obj(e)&&key(e.id)), days = L => all(L,x=>obj(x)&&key(x.id)&&exs(x.ex));
-  const ok = {s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), active:()=>date(o.date)&&o.start>0&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&id==="d-"+o.date&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>days(o.days)&&o.days.length>0,
+  const ok = {s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), trash:()=>!!(o.doc=o.doc&&o.doc.type!=="trash"&&cleanDoc(id.slice(2),o.doc))&&o.at>0, active:()=>date(o.date)&&o.start>0&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&id==="d-"+o.date&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>days(o.days)&&o.days.length>0,
     custom:()=>all(o.list,e=>obj(e)&&key(e.id)&&typeof e.name==="string"&&key(e.kind)&&all(e.p,key)&&(e.s==null||all(e.s,key))), pins:()=>obj(o.map), notes:()=>obj(o.list), finds:()=>obj(o.map), team:()=>all(o.list,obj)}[o.type];
   // Einstellungen: ein falsch gebautes Feld fällt weg, der Rest bleibt
   if (o.type==="settings") { const isObj = L => all(L,x=>obj(x)&&key(x.id)), nums = L => all(L,x=>x>0), txt = L => all(L,key), num = x => typeof x==="number"&&x>0, place = g => { for (const [k,f] of [["bar",num],["db",num],["plates",nums],["kinds",txt]]) if (g[k]!=null&&!f(g[k])) delete g[k]; return g; };
@@ -566,4 +594,4 @@ function mergeEx(docs, from, to) {
     if (id==="pins") { const {[from]:x,...map} = docs.pins.map; m.pins = {...docs.pins,map:{...map,[to]:[map[to],x].filter(Boolean).join(". ")}}; } else m[id] = id==="notes"?docs[id]:swap(docs[id],""); }
   m.custom = {...docs.custom,list:docs.custom.list.filter(e=>e.id!==from)}; return m;
 }
-if (typeof module !== "undefined") module.exports = {cleanDoc,mergeEx,doneN,exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};
+if (typeof module !== "undefined") module.exports = {preSets,ctxOf,unlike,fairHist,progressLine,cleanDoc,mergeEx,doneN,exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};
