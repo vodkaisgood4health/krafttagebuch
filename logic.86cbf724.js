@@ -54,12 +54,12 @@ const rgScale = (c,k,j) => { const R = rgOf(c); if (!R) return 1; const p = i =>
 const MANY = 3; // ab so vielen Sätzen Unterschied davor ist ein Vergleich nicht mehr fair
 const preSets = (L, i, exMap, ex) => L.slice(0,i).reduce((a,e)=>{ const o = exMap[e.id]; return a+(o&&e.id!==ex.id&&[...o.p,...(o.s||[])].includes(ex.p[0])?e.sets.filter(x=>!x.warm&&!x.drop).length:0); },0);
 const sidM = memo(L=>new Map(L.map(s=>[s.id,s])));
-const ctxOf = (sessions, p, ex, exMap) => { const s = sidM(sessions,"sid").get(p.sid), i = s?s.ex.findIndex(e=>e.id===ex.id):-1; return i<0?{pre:0}:{pre:preSets(s.ex.map(e=>({...e,sets:work(e)})),i,exMap,ex),gym:s.gym}; };
+const ctxOf = (sessions, p, ex, exMap, occ=0) => { const s = sidM(sessions,"sid").get(p.sid), i = s?s.ex.flatMap((e,j)=>e.id===ex.id?[j]:[])[occ||0]??-1:-1; return i<0?{pre:0}:{pre:preSets(s.ex.map(e=>({...e,sets:work(e)})),i,exMap,ex),gym:s.gym}; };
 const isDevice = ex => ex.kind==="ma"; // dieselbe Zahl heißt am Gerät im anderen Studio etwas anderes
 function unlike(now, then, ex) { const L = []; if (Math.abs(now.pre-then.pre)>=MANY) L.push(`davor ${now.pre} statt ${then.pre} Sätze für ${ex.p[0]}`); if (isDevice(ex)&&now.gym&&then.gym&&now.gym!==then.gym) L.push("Gerät in einem anderen Studio"); return L; }
 // Verlauf, auf den sich ein Vorschlag stützen darf: gleiches Gerät, und ein schwächerer Tag nach viel Vorarbeit zählt nicht als Rückschritt
-function fairHist(hist, sessions, ex, exMap, gym) {
-  let H = hist, note = ""; const c = p => ctxOf(sessions,p,ex,exMap);
+function fairHist(hist, sessions, ex, exMap, gym, occ=0) {
+  let H = hist, note = ""; const c = p => ctxOf(sessions,p,ex,exMap,occ);
   if (isDevice(ex)&&gym&&H.length) { const here = H.filter(p=>{ const g = c(p).gym; return !g||g===gym; }); if (!here.length) { const t = H.at(-1).top; return {hist:[],note:`An diesem Ort neu. Am anderen Gerät waren es zuletzt ${String(t.w||0).replace(".",",")} kg × ${t.r}, das ist nur ein Anhaltspunkt.`}; } H = here; }
   const a = H.at(-1), b = H.at(-2); if (a&&b&&a.v<b.v) { const x = c(a), y = c(b); if (x.pre-y.pre>=MANY) { H = [...H.slice(0,-2),{...b,date:a.date}]; note = `Das letzte Mal zählt nicht als Rückschritt: ${unlike(x,y,ex)[0]}.`; } }
   return {hist:H,note};
@@ -67,10 +67,10 @@ function fairHist(hist, sessions, ex, exMap, gym) {
 // Fortschritt gegenüber dem letzten Mal in einem Satz
 function progressLine(cur, prev, ex, why=[]) {
   const n = v => String(Math.round(v*100)/100).replace(".",","), top = L => (ex.assist?Math.min:Math.max)(...L.map(x=>x.w||0)), sum = L => L.reduce((a,x)=>a+x.r,0), unit = ex.hold?"Sekunden":ex.kind==="ca"?"Minuten":"Wiederholungen";
-  if (!prev) return {k:"new",t:"Zum ersten Mal gemacht"}; const W = top(cur), P = top(prev), d = (W-P)*(ex.assist?-1:1), r = sum(cur), q = sum(prev), best = L => Math.max(...L.map(x=>e1rm(x.w||1,x.r,x.rir))), wts = L => L.map(x=>x.w||0).sort((a,b)=>a-b).join(), vol = L => L.reduce((a,x)=>a+(x.w||0)*x.r,0);
+  if (!prev) return {k:"new",t:"Zum ersten Mal gemacht"}; const W = top(cur), P = top(prev), d = (W-P)*(ex.assist?-1:1), r = sum(cur), q = sum(prev), best = L => Math.max(...L.map(x=>e1rm(x.w||1,x.r,x.rir))), mixed = L => L.some(x=>(x.w||0)!==(L[0].w||0)), vol = L => L.reduce((a,x)=>a+(x.w||0)*x.r,0);
   let o; if (d>0) o = {k:"up",t:ex.assist?`${n(d)} kg weniger Hilfe`:`${n(d)} kg mehr`};
   else if (d===0&&cur.length!==prev.length) o = {k:cur.length>prev.length?"up":"same",t:`${W?"Gleiches Gewicht":"Gleiche Übung"}, ${cur.length} statt ${prev.length} ${prev.length===1?"Satz":"Sätze"}`};
-  else if (d===0&&W&&!ex.assist&&!ex.hold&&wts(cur)!==wts(prev)) { const v = vol(cur)-vol(prev); o = {k:v>0?"up":v<0?"down":"same",t:`Gleiches Spitzengewicht, insgesamt ${v?`${n(Math.abs(v))} kg ${v>0?"mehr":"weniger"}`:"gleich viel"} bewegt`}; }
+  else if (d===0&&W&&!ex.assist&&!ex.hold&&(mixed(cur)||mixed(prev))) { const v = vol(cur)-vol(prev); o = {k:v>0?"up":v<0?"down":"same",t:`Gleiches Spitzengewicht, insgesamt ${v?`${n(Math.abs(v))} kg ${v>0?"mehr":"weniger"}`:"gleich viel"} bewegt`}; }
   else if (d===0&&r!==q) o = {k:r>q?"up":"down",t:`${W?"Gleiches Gewicht, ":""}${n(r)} statt ${n(q)} ${unit}`};
   else if (d===0) { const a = avg(cur.map(x=>x.rir).filter(v=>v!=null)), b = avg(prev.map(x=>x.rir).filter(v=>v!=null)); o = a!=null&&b!=null&&a-b>=.8?{k:"up",t:"Gleiche Leistung mit mehr Reserve"}:{k:"same",t:"Gehalten wie beim letzten Mal"}; }
   else o = !ex.assist&&!ex.hold&&P>0&&W>0&&best(cur)>=best(prev)*.995?{k:"same",t:"Weniger Gewicht, dafür mehr Wiederholungen"}:{k:"down",t:ex.assist?`${n(-d)} kg mehr Hilfe`:`${n(-d)} kg weniger`};
@@ -85,7 +85,7 @@ function suggest(cfg, ex, hist, today, light) {
   };
   const last = hist.at(-1);
   // Selbst entscheiden heißt: jeder Satz bleibt, wie er war, auch mit verschiedenen Gewichten
-  const same = why => { const L = last.sets.filter(s=>!s.drop).slice(0,n), o = mk(L[0].w||0,L.map(s=>s.r),why); return light?o:{...o,ws:Array.from({length:n},(_,i)=>(L[i]??L.at(-1)).w||0)}; };
+  const same = why => { const M = last.sets.filter(s=>!s.drop), L = (M.length?M:last.sets).slice(0,n), o = mk(L[0].w||0,L.map(s=>s.r),why); return light?o:{...o,ws:Array.from({length:n},(_,i)=>(L[i]??L.at(-1)).w||0)}; };
   if (ex.kind==="ca") { // Ausdauer: erst länger, dann schneller. Höchstens etwa ein Zehntel mehr pro Mal
     const mk = (r,why) => ({w:0,reps:Array(n).fill(light?Math.max(1,Math.round(r*.7)):r),why:light?"Leichter Tag: 30 % kürzer als sonst.":why});
     if (n>1) return mk(cfg.lo,`${n} Abschnitte zu je ${cfg.lo} Min., dazwischen locker bewegen. Zügig, aber so, dass der letzte noch genauso geht wie der erste.`);
