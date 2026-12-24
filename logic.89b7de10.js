@@ -383,7 +383,7 @@ function aiContext({program,sessions,days,exMap,settings,trials=[]}, today, span
     L.push(`${s.date} ${s.name}: `+s.ex.filter(e=>work(e).length).map(e=>`${nm(e.id)} ${work(e).map(isCa(e.id)?ca:set).join(", ")}${e.note?` (Notiz: ${e.note})`:""}`).join("; "));
   L.push("","TAGESNOTIZEN");
   for (const d of [...days].filter(d=>d.date>=from).sort((a,b)=>a.date<b.date?-1:1))
-    L.push(`${d.date}: ${[d.sleep&&`Schlaf ${d.sleep} h`,d.energy&&`Energie ${d.energy}/5`,d.bw&&`Körpergewicht ${d.bw} kg`,d.bf&&`Körperfett ${d.bf} %`,...(d.tags||[]),d.note].filter(Boolean).join(", ")}`);
+    L.push(`${d.date}: ${[d.sleep&&`Schlaf ${d.sleep} h`,d.energy&&`Energie ${d.energy}/5`,d.bw&&`Körpergewicht ${d.bw} kg`,d.bf&&`Körperfett ${d.bf} %`,d.wa&&`Bauchumfang ${d.wa} cm`,...(d.tags||[]),d.note].filter(Boolean).join(", ")}`);
   L.push("","BERECHNET (Trend des geschätzten Maximums der letzten acht Wochen)");
   for (const id of new Set(sessions.filter(s=>s.date>=from).flatMap(s=>s.ex.map(e=>e.id)))) if (exMap[id]) {
     const g = diagnose(sessions,days,exMap[id],exMap,today);
@@ -541,4 +541,23 @@ function demoDocs(today) {
   const map = Object.fromEntries(EXERCISES.map(e=>[e.id,e])), p = JSON.parse(JSON.stringify(PROGRAMS[1]));
   return demoWeeks({program:{type:"program",name:p.name,days:p.days},settings:{type:"settings",bar:20,bw:81,goal:"Kraft und Muskelaufbau",sound:true}},today,10,0,map);
 }
-if (typeof module !== "undefined") module.exports = {doneN,exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};
+// Sicherungen kommen als Datei von außen. Nur bekannte Arten mit passendem Aufbau kommen herein, und Zeichen, aus denen
+// HTML werden könnte, bleiben nur in freien Texten stehen. Diese maskiert die Anzeige selbst.
+const FREE = /^(name|note|nick|goal|tags|text|t|msg|why|title|points|question|result|cause|change|nick)$/, KINDOF = {settings:"settings",custom:"custom",program:"program",pins:"pins",notes:"notes",finds:"finds",team:"team"};
+function cleanDoc(id, d) {
+  const obj = o => !!o&&typeof o==="object"&&!Array.isArray(o), all = (L,f) => Array.isArray(L)&&L.every(f), key = x => typeof x==="string"&&x.length>0&&x.length<80;
+  const own = id==="notes"||id==="pins", walk = (v,k,n) => { if (typeof v==="string") return own&&n===2||FREE.test(k)?v.slice(0,20000):v.slice(0,2000).replace(/[<>"'&`]/g,""); if (typeof v==="number") return Number.isFinite(v)?v:null; if (!v||typeof v!=="object") return v; if (n>12) return null;
+    if (Array.isArray(v)) return v.map(x=>walk(x,k,n+1)); const o = {}; for (const q of Object.keys(v)) if (!/^(__proto__|constructor|prototype)$/.test(q)) o[id==="notes"&&n===1?q:q.replace(/[<>"'&`]/g,"")] = walk(v[q],q,n+1); return o; };
+  if (!obj(d)||!key(d.type)||KINDOF[id]&&KINDOF[id]!==d.type) return null;
+  const o = walk(d,"",0), date = x => /^\d{4}-\d\d-\d\d$/.test(x), exs = L => all(L,e=>obj(e)&&key(e.id)), days = L => all(L,x=>obj(x)&&key(x.id)&&exs(x.ex));
+  const ok = {s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>days(o.days)&&o.days.length>0,
+    custom:()=>all(o.list,e=>obj(e)&&key(e.id)&&typeof e.name==="string"&&key(e.kind)&&all(e.p,key)&&(e.s==null||all(e.s,key))), pins:()=>obj(o.map), notes:()=>obj(o.list), finds:()=>obj(o.map), team:()=>all(o.list,obj)}[o.type];
+  return !ok||ok()?o:null;
+}
+// Eigene Übung in eine andere überführen: Verlauf, Pläne, Versuche und Merkzettel zeigen danach auf das Ziel
+function mergeEx(docs, from, to) {
+  const m = {}; for (const id in docs) { if (id==="custom"||id==="active") continue; const a = JSON.stringify(docs[id]); if (!a.includes(`"${from}"`)) continue;
+    if (id==="pins") { const {[from]:x,...map} = docs.pins.map; m.pins = {...docs.pins,map:{...map,[to]:[map[to],x].filter(Boolean).join(". ")}}; } else m[id] = JSON.parse(a.replaceAll(`"${from}"`,`"${to}"`)); }
+  m.custom = {...docs.custom,list:docs.custom.list.filter(e=>e.id!==from)}; return m;
+}
+if (typeof module !== "undefined") module.exports = {cleanDoc,mergeEx,doneN,exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};

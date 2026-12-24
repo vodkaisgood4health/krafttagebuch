@@ -3,7 +3,8 @@
 // Speicher: sofort auf dem Gerät, danach im privaten Bereich des Claude-Kontos.
 const Store = (() => {
   const KEY = "ktb1", ACT = KEY+"-a", VER = KEY+"-v"; let ver = null, mine = new Set(), whole = false; const seen = new Map(); let c = {docs:{},pending:{},uid:null}, col = null, timer = 0, locT = 0, busy = false, onChange = ()=>{}, wait = 1000;
-  try { c = {...c,...JSON.parse(localStorage.getItem(KEY)||"{}")}; ver = localStorage.getItem(VER); const a = localStorage.getItem(ACT); if (a) { c.docs.active = JSON.parse(a); c.pending.active = 1; } else if (c.docs.active) localStorage.setItem(ACT,JSON.stringify(c.docs.active)); } catch {}
+  try { c = {...c,...JSON.parse(localStorage.getItem(KEY)||"{}")}; ver = localStorage.getItem(VER); const a = localStorage.getItem(ACT); if (a) { c.docs.active = JSON.parse(a); c.pending.active = 1; } else if (c.docs.active) localStorage.setItem(ACT,JSON.stringify(c.docs.active)); } catch { // Unlesbarer Stand: nie überschreiben, sondern beiseitelegen
+    try { const a = localStorage.getItem(KEY); if (a) localStorage.setItem(KEY+"-kaputt",a); } catch {} }
   // rev steigt bei jeder Änderung außer am laufenden Training, daran hängen die gemerkten Listen
   const st = {demo:null, rev:0, status:"start", get docs(){ return st.demo||c.docs; }};
   // Dasselbe Training in zwei Fenstern: Satz für Satz zusammenführen. base ist der gemeinsame Stand, eigene Änderungen gehen vor
