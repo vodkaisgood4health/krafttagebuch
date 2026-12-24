@@ -439,9 +439,9 @@ function cleanChange(c, program, exMap) { // nur Änderungen, die zum Programm p
   return null;
 }
 function applyChange(program, c, exMap) {
-  const p = JSON.parse(JSON.stringify(program)); if (!cleanChange(c,p,exMap)) return null;
+  const p = JSON.parse(JSON.stringify(program)), raw = c; c = cleanChange(c,p,exMap); if (!c) return null;
   const d = p.days.find(d=>d.id===c.day), i = d.ex.findIndex(e=>e.id===c.ex), G = groupKeys(d.ex);
-  if (c.op==="update"&&(c.lo!=null||c.hi!=null)) delete d.ex[i].rg;
+  if (c.op==="update"&&(raw.lo!=null||raw.hi!=null)) delete d.ex[i].rg;
   if (c.op==="update") for (const k of ["sets","lo","hi","rir","rest"]) if (c[k]!=null) d.ex[i][k]=c[k];
   if (c.op==="swap") { d.ex[i].id=c.to; delete d.ex[i].inc; }
   if (c.op==="add") d.ex.push({id:c.ex,sets:c.sets,lo:c.lo,hi:c.hi,rir:c.rir,rest:120});
@@ -543,21 +543,27 @@ function demoDocs(today) {
 }
 // Sicherungen kommen als Datei von außen. Nur bekannte Arten mit passendem Aufbau kommen herein, und Zeichen, aus denen
 // HTML werden könnte, bleiben nur in freien Texten stehen. Diese maskiert die Anzeige selbst.
-const FREE = /^(name|note|nick|goal|tags|text|t|msg|why|title|points|question|result|cause|change|nick)$/, KINDOF = {settings:"settings",custom:"custom",program:"program",pins:"pins",notes:"notes",finds:"finds",team:"team"};
+const FREE = /^(name|note|nick|goal|tags|text|t|msg|why|title|points|question|result|cause|change|nick)$/, KINDOF = {settings:"settings",custom:"custom",active:"active",program:"program",pins:"pins",notes:"notes",finds:"finds",team:"team"};
 function cleanDoc(id, d) {
   const obj = o => !!o&&typeof o==="object"&&!Array.isArray(o), all = (L,f) => Array.isArray(L)&&L.every(f), key = x => typeof x==="string"&&x.length>0&&x.length<80;
   const own = id==="notes"||id==="pins", walk = (v,k,n) => { if (typeof v==="string") return own&&n===2||FREE.test(k)?v.slice(0,20000):v.slice(0,2000).replace(/[<>"'&`]/g,""); if (typeof v==="number") return Number.isFinite(v)?v:null; if (!v||typeof v!=="object") return v; if (n>12) return null;
     if (Array.isArray(v)) return v.map(x=>walk(x,k,n+1)); const o = {}; for (const q of Object.keys(v)) if (!/^(__proto__|constructor|prototype)$/.test(q)) o[id==="notes"&&n===1?q:q.replace(/[<>"'&`]/g,"")] = walk(v[q],q,n+1); return o; };
   if (!obj(d)||!key(d.type)||KINDOF[id]&&KINDOF[id]!==d.type) return null;
   const o = walk(d,"",0), date = x => /^\d{4}-\d\d-\d\d$/.test(x), exs = L => all(L,e=>obj(e)&&key(e.id)), days = L => all(L,x=>obj(x)&&key(x.id)&&exs(x.ex));
-  const ok = {s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>days(o.days)&&o.days.length>0,
+  const ok = {s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), active:()=>date(o.date)&&o.start>0&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&id==="d-"+o.date&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>days(o.days)&&o.days.length>0,
     custom:()=>all(o.list,e=>obj(e)&&key(e.id)&&typeof e.name==="string"&&key(e.kind)&&all(e.p,key)&&(e.s==null||all(e.s,key))), pins:()=>obj(o.map), notes:()=>obj(o.list), finds:()=>obj(o.map), team:()=>all(o.list,obj)}[o.type];
-  return !ok||ok()?o:null;
+  // Einstellungen: ein falsch gebautes Feld fällt weg, der Rest bleibt
+  if (o.type==="settings") { const isObj = L => all(L,x=>obj(x)&&key(x.id)), nums = L => all(L,x=>x>0), txt = L => all(L,key), num = x => typeof x==="number"&&x>0, place = g => { for (const [k,f] of [["bar",num],["db",num],["plates",nums],["kinds",txt]]) if (g[k]!=null&&!f(g[k])) delete g[k]; return g; };
+    place(o); for (const [k,f] of Object.entries({gyms:L=>isObj(L)&&L.length>0&&L.every(g=>num(place(g).bar)&&g.plates&&g.kinds),themes:isObj,keys:txt,bars:x=>obj(x)&&nums(Object.values(x)),league:obj,bw:num})) if (o[k]!=null&&!f(o[k])) delete o[k];
+    for (const k of ["goal","look","mode","gym","level"]) if (o[k]!=null&&typeof o[k]!=="string") delete o[k]; return o; }
+  return (o.id==null||o.id===id||id==="active")&&(!ok||ok())?o:null;
 }
 // Eigene Übung in eine andere überführen: Verlauf, Pläne, Versuche und Merkzettel zeigen danach auf das Ziel
 function mergeEx(docs, from, to) {
-  const m = {}; for (const id in docs) { if (id==="custom"||id==="active") continue; const a = JSON.stringify(docs[id]); if (!a.includes(`"${from}"`)) continue;
-    if (id==="pins") { const {[from]:x,...map} = docs.pins.map; m.pins = {...docs.pins,map:{...map,[to]:[map[to],x].filter(Boolean).join(". ")}}; } else m[id] = JSON.parse(a.replaceAll(`"${from}"`,`"${to}"`)); }
+  // Nur Verweise umschreiben, nie freie Texte. Hat das Ziel schon einen eigenen Wert, gilt der
+  const swap = (v,k) => typeof v==="string"?v===from&&!FREE.test(k)?to:v:Array.isArray(v)?v.map(x=>swap(x,k)):v&&typeof v==="object"?Object.fromEntries(Object.entries(v).filter(([q])=>q!==from||!(to in v)).map(([q,x])=>[q===from?to:q,swap(x,q)])):v;
+  const m = {}; for (const id in docs) { if (id==="custom"||id==="active") continue; if (!JSON.stringify(docs[id]).includes(`"${from}"`)) continue;
+    if (id==="pins") { const {[from]:x,...map} = docs.pins.map; m.pins = {...docs.pins,map:{...map,[to]:[map[to],x].filter(Boolean).join(". ")}}; } else m[id] = id==="notes"?docs[id]:swap(docs[id],""); }
   m.custom = {...docs.custom,list:docs.custom.list.filter(e=>e.id!==from)}; return m;
 }
 if (typeof module !== "undefined") module.exports = {cleanDoc,mergeEx,doneN,exKey,byKey,occOf,seriesN,rgOf,setCfg,setRg,rgTxt,rgScale,normal,pauses,newCfg,roundTo,memo,slopePerWeek,groupOf,groupKeys,regroup,combine,separate,nextInGroup,restAfter,day,avg,weekVerdict,quickDay,alternatives,trimTo,leftMin,easier,blockWeek,lessSets,loadable,hurts,parseQuick,trialDue,bestsOf,volume,weekReview,planCheck,iso,addDays,diffDays,num,e1rm,series,suggest,muscleSets,diagnose,patterns,plates,warmups,nextDay,aiContext,aiPrompt,parseReview,applyChange,cleanChange,demoDocs,demoWeeks,remedy,judge,work};

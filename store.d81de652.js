@@ -13,7 +13,7 @@ const Store = (() => {
     const same = (x,y) => x.length===y.length&&x.every((e,i)=>e.id===y[i].id&&e.sets.length===y[i].sets.length), M = same(b.ex,m.ex), T = same(b.ex,t.ex);
     const flat = (x,y,z) => { const o = {}; for (const k of new Set([...Object.keys(y),...Object.keys(z)])) if (k!=="ex"&&k!=="sets") { const v = pick(x[k],y[k],z[k]); if (v!==undefined) o[k] = v; } return o; };
     if (!M||!T) { // Aufbau geändert: der neue Aufbau gilt, abgehakte Sätze des anderen Fensters wandern mit
-      const own = M?t:m, oth = M?m:t; return {...flat(b,m,t),ex:own.ex.map((e,j)=>{ const x = oth.ex.filter(q=>q.id===e.id)[own.ex.slice(0,j).filter(q=>q.id===e.id).length]; return x&&x.sets.length===e.sets.length?{...e,sets:e.sets.map((s,i)=>x.sets[i].done&&!s.done?x.sets[i]:s)}:e; })}; }
+      const own = M?t:m, oth = M?m:t; return {...flat(b,m,t),ex:own.ex.map((e,j)=>{ const x = oth.ex.filter(q=>q.id===e.id)[own.ex.slice(0,j).filter(q=>q.id===e.id).length]; if (!x) return e; const nth = (L,i) => L.slice(0,i).filter(q=>!q.warm===!L[i].warm).length; return {...e,sets:e.sets.map((s,i)=>{ const k = nth(e.sets,i), q = x.sets.filter(q=>!q.warm===!s.warm)[k]; return q?.done&&!s.done?q:s; })}; })}; }
     return {...flat(b,m,t),ex:m.ex.map((e,i)=>({...flat(b.ex[i],e,t.ex[i]),sets:e.sets.map((s,j)=>pick(b.ex[i].sets[j],s,t.ex[i].sets[j]))}))}; };
   const over = o => { try { return !!JSON.parse(localStorage.getItem(KEY)||"{}").docs?.["s-"+o.start]; } catch { return false; } };
   // Hat ein anderes Fenster inzwischen ein neueres Training begonnen, gilt dieses. Ein alter Stand darf es nie überschreiben
@@ -32,7 +32,7 @@ const Store = (() => {
     c.docs = docs; c.pending = pend; ver = v; st.rev++; return true;
   };
   const local = () => { clearTimeout(locT); locT = 0; const m = merge();
-    try { const {active,...docs} = c.docs; localStorage.setItem(KEY,JSON.stringify({...c,docs})); ver = Date.now()+"-"+Math.random().toString(36).slice(2,8); localStorage.setItem(VER,ver); mine.clear(); whole = false; st.localOk = true; } catch { st.localOk = false; }
+    try { const {active,...docs} = c.docs; localStorage.setItem(KEY,JSON.stringify({...c,docs})); ver = Date.now()+"-"+Math.random().toString(36).slice(2,8); localStorage.setItem(VER,ver); mine.clear(); whole = false; st.localOk = true; } catch { st.localOk = false; setTimeout(()=>onChange("voll")); }
     if (m) setTimeout(()=>onChange("data")); };
   addEventListener("storage",e=>{ if (e.key===ACT) { if (readAct()) onChange("data"); } else if (e.key===VER&&e.newValue) { if (merge()) onChange("data"); } });
   const soon = () => { if (!locT) locT = setTimeout(local,3000); };
@@ -45,7 +45,7 @@ const Store = (() => {
     if (id==="active") { try { act(); st.localOk = true; } catch { st.localOk = false; } later(2500); } else { mine.add(id); local(); later(900); }
   };
   // Aussehen gehört der Person, auch während Beispieldaten laufen
-  st.own = () => c.docs.settings||{}; st.used = () => !!c.docs.program;
+  st.own = () => c.docs.settings||{}; st.used = () => !!c.docs.program; st.has = id => !!c.docs[id];
   st.putOwn = o => { const d = st.demo; st.demo = null; st.put("settings",{type:"settings",...c.docs.settings,...o}); st.demo = d; };
   // Viele Einträge auf einmal, etwa beim Import oder Löschen (null heißt löschen)
   st.many = m => { st.rev++;
