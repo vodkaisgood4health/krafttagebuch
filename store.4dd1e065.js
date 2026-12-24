@@ -6,7 +6,7 @@ const Store = (() => {
   try { c = {...c,...JSON.parse(localStorage.getItem(KEY)||"{}")}; ver = localStorage.getItem(VER); const a = localStorage.getItem(ACT); if (a) { c.docs.active = JSON.parse(a); c.pending.active = 1; } else if (c.docs.active) localStorage.setItem(ACT,JSON.stringify(c.docs.active)); } catch { // Unlesbarer Stand: nie überschreiben, sondern beiseitelegen
     try { const a = localStorage.getItem(KEY); if (a) localStorage.setItem(KEY+"-kaputt",a); } catch {} }
   // rev steigt bei jeder Änderung außer am laufenden Training, daran hängen die gemerkten Listen
-  const st = {demo:null, rev:0, status:"start", get docs(){ return st.demo||c.docs; }};
+  let quiet = false; const st = {demo:null, rev:0, status:"start", get docs(){ return st.demo||c.docs; }};
   // Dasselbe Training in zwei Fenstern: Satz für Satz zusammenführen. base ist der gemeinsame Stand, eigene Änderungen gehen vor
   let base = null; try { base = localStorage.getItem(ACT); } catch {}
   const mix = (b,m,t) => { const J = JSON.stringify, pick = (x,y,z) => J(y)===J(x)?z:y; if (J(m)===J(t)||J(t)===J(b)) return m; if (J(m)===J(b)) return t; if (m.start!==t.start||b.start!==m.start) return m;
@@ -17,7 +17,7 @@ const Store = (() => {
     return {...flat(b,m,t),ex:m.ex.map((e,i)=>({...flat(b.ex[i],e,t.ex[i]),sets:e.sets.map((s,j)=>pick(b.ex[i].sets[j],s,t.ex[i].sets[j]))}))}; };
   const over = o => { try { return !!JSON.parse(localStorage.getItem(KEY)||"{}").docs?.["s-"+o.start]; } catch { return false; } };
   // Hat ein anderes Fenster inzwischen ein neueres Training begonnen, gilt dieses. Ein alter Stand darf es nie überschreiben
-  const newer = () => { try { const a = localStorage.getItem(ACT), b = base&&JSON.parse(base), t = a&&JSON.parse(a); if (!b||!t||t.start===b.start||c.docs.active&&c.docs.active.start!==b.start) return false; c.docs.active = t; base = a; setTimeout(()=>onChange("data")); return true; } catch { return false; } };
+  const newer = () => { try { const a = localStorage.getItem(ACT), b = base&&JSON.parse(base), t = a&&JSON.parse(a); if (!t||(b?t.start===b.start||c.docs.active&&c.docs.active.start!==b.start:t.start===c.docs.active?.start)) return false; c.docs.active = t; base = a; setTimeout(()=>onChange("data")); return true; } catch { return false; } };
   const act = () => { if (newer()) return; if (c.docs.active) { try { // im anderen Fenster schon beendet: nicht wieder aufmachen
       if (base&&!localStorage.getItem(ACT)&&JSON.parse(base).start===c.docs.active.start&&over(c.docs.active)) { delete c.docs.active; base = null; setTimeout(()=>onChange("data")); return; } } catch {} try { const a = localStorage.getItem(ACT); if (a&&base&&a!==base) c.docs.active = mix(JSON.parse(base),c.docs.active,JSON.parse(a)); } catch {} } if (c.docs.active) localStorage.setItem(ACT,JSON.stringify(c.docs.active)); else localStorage.removeItem(ACT); base = c.docs.active?JSON.stringify(c.docs.active):null; };
   // Das laufende Training gehört dem Fenster, das zuletzt daran geschrieben hat
@@ -32,7 +32,7 @@ const Store = (() => {
     c.docs = docs; c.pending = pend; ver = v; st.rev++; return true;
   };
   const local = () => { clearTimeout(locT); locT = 0; const m = merge();
-    try { const {active,...docs} = c.docs; localStorage.setItem(KEY,JSON.stringify({...c,docs})); ver = Date.now()+"-"+Math.random().toString(36).slice(2,8); localStorage.setItem(VER,ver); mine.clear(); whole = false; st.localOk = true; } catch { st.localOk = false; setTimeout(()=>onChange("voll")); }
+    try { const {active,...docs} = c.docs; localStorage.setItem(KEY,JSON.stringify({...c,docs})); ver = Date.now()+"-"+Math.random().toString(36).slice(2,8); localStorage.setItem(VER,ver); mine.clear(); whole = false; st.localOk = true; } catch { st.localOk = false; if (!quiet) setTimeout(()=>onChange("voll")); }
     if (m) setTimeout(()=>onChange("data")); };
   addEventListener("storage",e=>{ if (e.key===ACT) { if (readAct()) onChange("data"); } else if (e.key===VER&&e.newValue) { if (merge()) onChange("data"); } });
   const soon = () => { if (!locT) locT = setTimeout(local,3000); };
@@ -48,10 +48,12 @@ const Store = (() => {
   st.own = () => c.docs.settings||{}; st.used = () => !!c.docs.program; st.has = id => !!c.docs[id];
   st.putOwn = o => { const d = st.demo; st.demo = null; st.put("settings",{type:"settings",...c.docs.settings,...o}); st.demo = d; };
   // Viele Einträge auf einmal, etwa beim Import oder Löschen (null heißt löschen)
-  st.many = m => { st.rev++;
-    for (const [id,o] of Object.entries(m)) { if (st.demo) { if (o) st.demo[id] = o; else delete st.demo[id]; continue; } seen.delete(id); if (o) c.docs[id] = JSON.parse(JSON.stringify(o)); else delete c.docs[id]; c.pending[id] = (c.pending[id]||0)+1; if (id==="active") act(); else mine.add(id); }
-    if (!st.demo) { local(); later(300); }
+  st.many = m => { st.rev++; let bad = false;
+    for (const [id,o] of Object.entries(m)) { if (st.demo) { if (o) st.demo[id] = o; else delete st.demo[id]; continue; } seen.delete(id); if (o) c.docs[id] = JSON.parse(JSON.stringify(o)); else delete c.docs[id]; c.pending[id] = (c.pending[id]||0)+1; if (id==="active") try { act(); } catch { bad = true; } else mine.add(id); }
+    if (!st.demo) { local(); if (bad) st.localOk = false; later(300); }
   };
+  // Ganz oder gar nicht: Passt es nicht in den Speicher, gilt wieder der alte Stand
+  st.safe = m => { if (st.demo) { st.many(m); return true; } const old = Object.fromEntries(Object.keys(m).map(k=>[k,c.docs[k]||null])); quiet = true; try { st.many(m); if (st.localOk) return true; st.many(old); return false; } finally { quiet = false; } };
   st.del = id => { st.rev++; if (st.demo) { delete st.demo[id]; return; } delete c.docs[id]; c.pending[id] = (c.pending[id]||0)+1; if (id==="active") act(); else { mine.add(id); local(); } later(300); };
   async function flush() {
     if (!col || busy) return; busy = true;

@@ -28,11 +28,12 @@ function seriesOf(sessions, ex) {
     if (sets.length) out.push({date:s.date, sid:s.id, sets, bw:s.bw||null});
   }
   // Körpergewichtsübungen brauchen das Körpergewicht, sonst zählen Wiederholungen.
-  const ca = ex.kind==="ca", reps = ca || ex.hold || ex.kind==="bw" && (ex.nw || ex.jump || !out.every(p=>p.bw));
+  // Bei Unterstützung zählt, was vom Körpergewicht übrig bleibt: Mehr Hilfe ist weniger Last
+  const anyBw = out.find(p=>p.bw)?.bw, ca = ex.kind==="ca", reps = ca || ex.hold || ex.assist && !anyBw || ex.kind==="bw" && (ex.nw || ex.jump || !out.every(p=>p.bw));
   // Fehlende Reserve zählt nicht als 0, sondern wie der eigene Schnitt bei dieser Übung.
   const typ = avg(out.flatMap(p=>p.sets.map(s=>s.rir)).filter(v=>v!=null))||0;
   for (const p of out) {
-    const val = s => reps ? s.r : e1rm((s.w||0)+(ex.kind==="bw"?p.bw:0), s.r, s.rir??typ);
+    const val = s => reps ? s.r : e1rm(ex.assist?Math.max(1,(p.bw||anyBw)-(s.w||0)):(s.w||0)+(ex.kind==="bw"?p.bw:0), s.r, s.rir??typ);
     p.top = p.sets.reduce((a,b)=>val(b)>val(a)?b:a);
     p.v = ca ? p.sets.reduce((a,s)=>a+s.r,0) : val(p.top);
   }
@@ -59,16 +60,17 @@ function unlike(now, then, ex) { const L = []; if (Math.abs(now.pre-then.pre)>=M
 // Verlauf, auf den sich ein Vorschlag stützen darf: gleiches Gerät, und ein schwächerer Tag nach viel Vorarbeit zählt nicht als Rückschritt
 function fairHist(hist, sessions, ex, exMap, gym) {
   let H = hist, note = ""; const c = p => ctxOf(sessions,p,ex,exMap);
-  if (isDevice(ex)&&gym&&H.length) { const here = H.filter(p=>{ const g = c(p).gym; return !g||g===gym; }); if (here.length) H = here; else note = "An diesem Ort machst du die Übung zum ersten Mal. Am anderen Gerät kann sich das Gewicht anders anfühlen."; }
+  if (isDevice(ex)&&gym&&H.length) { const here = H.filter(p=>{ const g = c(p).gym; return !g||g===gym; }); if (!here.length) { const t = H.at(-1).top; return {hist:[],note:`An diesem Ort neu. Am anderen Gerät waren es zuletzt ${String(t.w||0).replace(".",",")} kg × ${t.r}, das ist nur ein Anhaltspunkt.`}; } H = here; }
   const a = H.at(-1), b = H.at(-2); if (a&&b&&a.v<b.v) { const x = c(a), y = c(b); if (x.pre-y.pre>=MANY) { H = [...H.slice(0,-2),{...b,date:a.date}]; note = `Das letzte Mal zählt nicht als Rückschritt: ${unlike(x,y,ex)[0]}.`; } }
   return {hist:H,note};
 }
 // Fortschritt gegenüber dem letzten Mal in einem Satz
 function progressLine(cur, prev, ex, why=[]) {
   const n = v => String(Math.round(v*100)/100).replace(".",","), top = L => (ex.assist?Math.min:Math.max)(...L.map(x=>x.w||0)), sum = L => L.reduce((a,x)=>a+x.r,0), unit = ex.hold?"Sekunden":ex.kind==="ca"?"Minuten":"Wiederholungen";
-  if (!prev) return {k:"new",t:"Zum ersten Mal gemacht"}; const W = top(cur), P = top(prev), d = (W-P)*(ex.assist?-1:1), r = sum(cur), q = sum(prev), best = L => Math.max(...L.map(x=>e1rm(x.w||1,x.r,x.rir)));
+  if (!prev) return {k:"new",t:"Zum ersten Mal gemacht"}; const W = top(cur), P = top(prev), d = (W-P)*(ex.assist?-1:1), r = sum(cur), q = sum(prev), best = L => Math.max(...L.map(x=>e1rm(x.w||1,x.r,x.rir))), wts = L => L.map(x=>x.w||0).sort((a,b)=>a-b).join(), vol = L => L.reduce((a,x)=>a+(x.w||0)*x.r,0);
   let o; if (d>0) o = {k:"up",t:ex.assist?`${n(d)} kg weniger Hilfe`:`${n(d)} kg mehr`};
   else if (d===0&&cur.length!==prev.length) o = {k:cur.length>prev.length?"up":"same",t:`${W?"Gleiches Gewicht":"Gleiche Übung"}, ${cur.length} statt ${prev.length} ${prev.length===1?"Satz":"Sätze"}`};
+  else if (d===0&&W&&!ex.assist&&!ex.hold&&wts(cur)!==wts(prev)) { const v = vol(cur)-vol(prev); o = {k:v>0?"up":v<0?"down":"same",t:`Gleiches Spitzengewicht, insgesamt ${v?`${n(Math.abs(v))} kg ${v>0?"mehr":"weniger"}`:"gleich viel"} bewegt`}; }
   else if (d===0&&r!==q) o = {k:r>q?"up":"down",t:`${W?"Gleiches Gewicht, ":""}${n(r)} statt ${n(q)} ${unit}`};
   else if (d===0) { const a = avg(cur.map(x=>x.rir).filter(v=>v!=null)), b = avg(prev.map(x=>x.rir).filter(v=>v!=null)); o = a!=null&&b!=null&&a-b>=.8?{k:"up",t:"Gleiche Leistung mit mehr Reserve"}:{k:"same",t:"Gehalten wie beim letzten Mal"}; }
   else o = !ex.assist&&!ex.hold&&P>0&&W>0&&best(cur)>=best(prev)*.995?{k:"same",t:"Weniger Gewicht, dafür mehr Wiederholungen"}:{k:"down",t:ex.assist?`${n(-d)} kg mehr Hilfe`:`${n(-d)} kg weniger`};
@@ -82,6 +84,8 @@ function suggest(cfg, ex, hist, today, light) {
     return {w, reps:Array.from({length:n},(_,i)=>reps[i]??reps.at(-1)), why};
   };
   const last = hist.at(-1);
+  // Selbst entscheiden heißt: jeder Satz bleibt, wie er war, auch mit verschiedenen Gewichten
+  const same = why => { const L = last.sets.filter(s=>!s.drop).slice(0,n), o = mk(L[0].w||0,L.map(s=>s.r),why); return light?o:{...o,ws:Array.from({length:n},(_,i)=>(L[i]??L.at(-1)).w||0)}; };
   if (ex.kind==="ca") { // Ausdauer: erst länger, dann schneller. Höchstens etwa ein Zehntel mehr pro Mal
     const mk = (r,why) => ({w:0,reps:Array(n).fill(light?Math.max(1,Math.round(r*.7)):r),why:light?"Leichter Tag: 30 % kürzer als sonst.":why});
     if (n>1) return mk(cfg.lo,`${n} Abschnitte zu je ${cfg.lo} Min., dazwischen locker bewegen. Zügig, aber so, dass der letzte noch genauso geht wie der erste.`);
@@ -98,7 +102,7 @@ function suggest(cfg, ex, hist, today, light) {
     if (!last) return {w:bw?0:null,reps:Array(n).fill(cfg.lo),why:`Erstes Mal. Halte etwa ${cfg.lo} Sekunden mit sauberer Haltung und hör auf, bevor sie kippt.`};
     const W = Math.max(...last.sets.map(s=>s.w||0)), S = last.sets.filter(s=>(s.w||0)===W).map(s=>s.r), r = Math.min(...S);
     if (light) return {w:W?roundTo(W*.9,step):W,reps:Array(n).fill(Math.max(5,Math.round(r*.7))),why:"Leichter Tag: kürzer als sonst."};
-    if (cfg.prog==="fix"||cfg.prog==="keep") return mk(W,S,"Gleich wie letztes Mal.");
+    if (cfg.prog==="fix") return same("Gleich wie letztes Mal. Du steigerst selbst."); if (cfg.prog==="keep") return mk(W,S,"Gleich wie letztes Mal.");
     if (r>=cfg.hi) return bw&&!W?mk(W,[cfg.hi],`${cfg.hi} Sekunden sitzen. Nimm jetzt eine schwerere Variante, statt immer länger zu halten.`):mk(W+step,[cfg.lo],`${cfg.hi} Sekunden sitzen. Jetzt ${kg(step)} mehr.`);
     return mk(W,S.map(v=>Math.min(cfg.hi,v+5)),"Fünf Sekunden länger als letztes Mal.");
   }
@@ -106,7 +110,7 @@ function suggest(cfg, ex, hist, today, light) {
     if (!last) return {w:null,reps:Array(n).fill(cfg.lo),why:`Erstes Mal. Stell so viel Hilfe ein, dass ${cfg.lo} bis ${cfg.hi} saubere Wiederholungen gehen. Mehr Gewicht macht es leichter.`};
     const W = Math.max(...last.sets.map(s=>s.w||0)), S = last.sets.filter(s=>(s.w||0)===W).map(s=>s.r), r = Math.min(...S);
     if (light) return {w:roundTo(W+step*2,step),reps:Array(n).fill(cfg.lo),why:"Leichter Tag: etwas mehr Hilfe als sonst."};
-    if (cfg.prog==="fix"||cfg.prog==="keep") return mk(W,S,"Gleich wie letztes Mal.");
+    if (cfg.prog==="fix") return same("Gleich wie letztes Mal. Du steigerst selbst."); if (cfg.prog==="keep") return mk(W,S,"Gleich wie letztes Mal.");
     if (S.length>=n&&r>=cfg.hi) return W>0?mk(Math.max(0,W-step),[cfg.lo],`Alle Sätze mit ${cfg.hi} geschafft. Jetzt ${kg(Math.min(step,W))} weniger Hilfe.`):mk(0,S,"Du brauchst keine Hilfe mehr. Wechsle zur Übung ohne Unterstützung.");
     return mk(W,S.map(v=>Math.min(cfg.hi,v+1)),"Gleiche Hilfe, eine Wiederholung mehr.");
   }
@@ -116,7 +120,7 @@ function suggest(cfg, ex, hist, today, light) {
   const W = Math.max(...last.sets.map(s=>s.w||0)), sets = last.sets.filter(s=>(s.w||0)===W);
   const gap = diffDays(last.date,today), min = Math.min(...sets.map(s=>s.r));
   const am = sets.find(s=>s.am), rirs = sets.filter(s=>!s.am).map(s=>s.rir).filter(v=>v!=null), rir = avg(rirs);
-  if (cfg.prog==="fix") return mk(W,sets.map(s=>s.r),"Gleich wie letztes Mal. Du steigerst selbst.");
+  if (cfg.prog==="fix") return same("Gleich wie letztes Mal. Du steigerst selbst.");
   if (gap>21 && W>0) return mk(roundTo(W*.9,step),[cfg.lo],`${gap} Tage Pause. Steig mit 10 % weniger wieder ein.`);
   const full = sets.length>=n, pr = hist.at(-2), prW = pr ? Math.max(...pr.sets.map(s=>s.w||0)) : 0;
   if (pr && diffDays(pr.date,last.date)>21 && prW>W && min>=cfg.lo) { const w = Math.min(prW,Math.max(W+step,roundTo(W*1.05,step))); return mk(w,[cfg.lo],w<prW?`Zweiter Schritt nach deiner Pause. Danach geht es weiter Richtung ${kg(prW)}.`:`Zurück auf deinem Gewicht vor der Pause.`); }
@@ -578,12 +582,15 @@ function cleanDoc(id, d) {
     if (Array.isArray(v)) return v.map(x=>walk(x,k,n+1)); const o = {}; for (const q of Object.keys(v)) if (!/^(__proto__|constructor|prototype)$/.test(q)) o[id==="notes"&&n===1?q:q.replace(/[<>"'&`]/g,"")] = walk(v[q],q,n+1); return o; };
   if (!obj(d)||!key(d.type)||KINDOF[id]&&KINDOF[id]!==d.type) return null;
   const o = walk(d,"",0), date = x => /^\d{4}-\d\d-\d\d$/.test(x), exs = L => all(L,e=>obj(e)&&key(e.id)), days = L => all(L,x=>obj(x)&&key(x.id)&&exs(x.ex));
-  const ok = {s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), trash:()=>!!(o.doc=o.doc&&o.doc.type!=="trash"&&cleanDoc(id.slice(2),o.doc))&&o.at>0, active:()=>date(o.date)&&o.start>0&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&id==="d-"+o.date&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>days(o.days)&&o.days.length>0,
+  // Pläne: fehlende oder unsinnige Zahlen bekommen einen brauchbaren Wert, damit jede Ansicht damit rechnen kann
+  const plan = () => { if (!days(o.days)) return false; if (!(Number.isInteger(o.block)&&o.block>1&&o.block<=52)) { delete o.block; delete o.from; } else if (!date(o.from)) delete o.from;
+    for (const e of o.days.flatMap(x=>x.ex)) for (const [k,v] of [["sets",3],["lo",8],["hi",12],["rest",90]]) if (!(typeof e[k]==="number"&&e[k]>=(k==="rest"?0:1))) e[k] = v; return true; };
+  const ok = {lib:plan, s:()=>date(o.date)&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), trash:()=>!!(o.doc=o.doc&&o.doc.type!=="trash"&&cleanDoc(id.slice(2),o.doc))&&o.at>0, active:()=>date(o.date)&&o.start>0&&exs(o.ex)&&o.ex.every(e=>all(e.sets,obj)), d:()=>date(o.date)&&id==="d-"+o.date&&(o.tags==null||all(o.tags,x=>typeof x==="string")), program:()=>plan()&&o.days.length>0,
     custom:()=>all(o.list,e=>obj(e)&&key(e.id)&&typeof e.name==="string"&&key(e.kind)&&all(e.p,key)&&(e.s==null||all(e.s,key))), pins:()=>obj(o.map), notes:()=>obj(o.list), finds:()=>obj(o.map), team:()=>all(o.list,obj)}[o.type];
   // Einstellungen: ein falsch gebautes Feld fällt weg, der Rest bleibt
-  if (o.type==="settings") { const isObj = L => all(L,x=>obj(x)&&key(x.id)), nums = L => all(L,x=>x>0), txt = L => all(L,key), num = x => typeof x==="number"&&x>0, place = g => { for (const [k,f] of [["bar",num],["db",num],["plates",nums],["kinds",txt]]) if (g[k]!=null&&!f(g[k])) delete g[k]; return g; };
+  if (o.type==="settings") { const isObj = L => all(L,x=>obj(x)&&key(x.id)), nums = L => all(L,x=>x>0), txt = L => all(L,key), num = x => typeof x==="number"&&x>0, place = g => { for (const [k,f] of [["bar",num],["db",num],["plates",nums],["kinds",txt],["stk",x=>obj(x)&&Object.values(x).every(nums)]]) if (g[k]!=null&&!f(g[k])) delete g[k]; return g; };
     place(o); for (const [k,f] of Object.entries({gyms:L=>isObj(L)&&L.length>0&&L.every(g=>num(place(g).bar)&&g.plates&&g.kinds),themes:isObj,keys:txt,bars:x=>obj(x)&&nums(Object.values(x)),league:obj,bw:num})) if (o[k]!=null&&!f(o[k])) delete o[k];
-    for (const k of ["goal","look","mode","gym","level"]) if (o[k]!=null&&typeof o[k]!=="string") delete o[k]; return o; }
+    for (const k of ["goal","look","mode","gym","gym0","level"]) if (o[k]!=null&&typeof o[k]!=="string") delete o[k]; return o; }
   return (o.id==null||o.id===id||id==="active")&&(!ok||ok())?o:null;
 }
 // Eigene Übung in eine andere überführen: Verlauf, Pläne, Versuche und Merkzettel zeigen danach auf das Ziel
