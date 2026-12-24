@@ -751,7 +751,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px 8
 /* Verbundene Übungen A, B, C */
 .ltr{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;margin-right:8px;border-radius:min(var(--rk),9px);background:var(--data);color:var(--solid);font:700 15px/1 var(--fb);vertical-align:middle}
 .ltr.off{background:none;box-shadow:inset 0 0 0 2px var(--mute)}.cn{color:var(--mute)}
-.lk{position:relative}.ln2::after{content:"";position:absolute;left:12px;width:2px;top:calc(50% + 13px);height:calc(100% - 26px);background:var(--data)}.lk+.lk{border-top-color:transparent}
+.lk{position:relative}.ln2::after,.ln1::before{content:"";position:absolute;left:12px;width:2px;top:calc(50% + 13px);bottom:0;background:var(--data)}.ln1::before{top:-1px;bottom:calc(50% + 13px)}.lk+.lk{border-top-color:transparent}
 .combo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.combo button{min-height:52px;padding:7px 8px 6px;border-radius:var(--rk);background:var(--soft);text-align:left;min-width:0}.combo button>span{display:flex;align-items:center}.combo .ltr{width:22px;height:22px;font-size:13px;margin-right:7px}.combo b{display:block;margin-top:4px;font-size:13px;line-height:1.25;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.combo small{font-size:13px;color:var(--mute)}.cinfo{margin-block:-10px -8px}
 .combo [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--data)}.combo:has(>:nth-child(4)){grid-auto-flow:row;grid-template-columns:1fr 1fr}
 
@@ -839,9 +839,13 @@ main{overflow-x:hidden}
 .spark{display:block;width:100%;height:auto;max-height:90px}.spark path{fill:none;stroke:var(--data);stroke-width:2.5;stroke-linejoin:round}.spark circle{fill:var(--data)}
 .lset{margin-top:2px}summary.it{cursor:pointer;list-style:none}
 /* Supersatz verschieben */
-.bonds{position:relative}.bonds .ln2::after{display:none}.bonds>li>.ltr{transition:width .18s,margin .18s,opacity .18s;overflow:hidden}.ltr.nil{width:0;margin:0 -4px 0 0;opacity:0}.bonds .cn{transition:opacity .15s}.cn.off{opacity:0}
+.bonds{position:relative}.bonds .ln2::after,.bonds .ln1:not(.drag)::before{display:none}.bonds>li>.ltr{transition:width .18s,margin .18s,opacity .18s;overflow:hidden}.ltr.nil{width:0;margin:0 -4px 0 0;opacity:0}.bonds .cn{transition:opacity .15s}.cn.off{opacity:0}
 .bond{position:absolute;z-index:1;width:2px;background:var(--data);pointer-events:none;animation:bond .16s ease-out}.bond.top{z-index:4}.bond.off{opacity:0;transition:opacity .15s}@keyframes bond{from{opacity:0}}
-.sorting>li.drag{background:none;box-shadow:none}.sorting>li.drag::before{content:"";position:absolute;z-index:-1;inset:0 -10px;background:var(--solid);border-radius:14px;box-shadow:0 14px 30px -10px #0007,0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);transition:box-shadow .19s}.sorting>li.drag.drop::before{box-shadow:none}
+.sorting>li.drag{background:none;box-shadow:none}.sorting>li.drag::before{content:"";position:absolute;z-index:-1;inset:0 -10px;width:auto;background:var(--solid);border-radius:14px;box-shadow:0 14px 30px -10px #0007,0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent);transition:box-shadow .19s}.sorting>li.drag.drop::before{box-shadow:none}
+/* Breite Ansicht: Hantel links, Zahlen rechts */
+@media(min-width:600px){#panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px!important;align-items:center}#panel>*{grid-column:1/-1}#panel>.ldw{grid-column:1}#panel>.ldw+.duo{grid-column:2}#panel>.ldw:empty{display:none}#panel>.ldw:empty+.duo{grid-column:1/-1}#bb :is(.barbell,svg){max-height:clamp(120px,18vh,190px)}}
+@media(max-height:520px) and (min-width:600px){body:has(#foot:not([hidden])) .w{max-width:780px}.whead .bar{padding-block:0 4px}.hero.whead+.w.stack{padding-top:8px}
+#foot:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;padding-top:8px}#foot>*{margin:0;max-width:none}#foot>.btn,#foot>.row{flex:1 1 0;max-width:420px;width:auto;margin:0;min-height:48px}#foot>.fb{flex:0 1 auto}#rest:not([hidden]){flex:1.3 1 0;padding:0}#rest .tm{font-size:30px}}
 /* Platz für die Bedienleiste des Handys am unteren Rand */
 nav{padding-bottom:env(safe-area-inset-bottom)}#foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}dialog{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 :root:is([data-look=glas],[data-look=rauch],[data-look=knete]) nav{padding-bottom:0}

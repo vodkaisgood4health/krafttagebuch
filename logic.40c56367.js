@@ -153,12 +153,14 @@ function restAfter(L,i,n,warm) {
   if (n>=g.a&&n<=g.b&&n!==i&&doneN(L[n])<doneN(L[i])) return 0;
   return Math.max(...L.slice(g.a,g.b+1).map(e=>e.cfg?.rest||120));
 }
-// Alle noch offenen Pausen je Übung in Sekunden. Verbundene Übungen werden in echter Reihenfolge durchgespielt, damit Schätzung und Timer übereinstimmen
+// Alle noch offenen Pausen je Übung in Sekunden. Verbundene Übungen werden in echter Reihenfolge durchgespielt, damit die Pausen der Schätzung zum Timer passen
+// Bei verbundenen Übungen ersetzt keine Pause den Weg: Wechsel zum anderen Gerät und das Einrichten der zweiten Übung zählen extra
+const SWITCH = 30, SETUP = 120;
 function pauses(L) {
   const out = L.map(()=>0), open = e => e.sets.filter(x=>!x.done&&!x.warm&&!x.drop).length;
   for (let i=0; i<L.length; i++) { const g = groupOf(L,i); if (g.n===1) { out[i] = open(L[i])*(L[i].cfg?.rest||120); continue; }
     const T = L.map((e,k)=>k<g.a||k>g.b?e:{...e,sets:e.sets.filter(x=>!x.warm).map(x=>({done:x.done,drop:x.drop}))}); let k = nextInGroup(T,g.a);
-    while (k>=0) { T[k].sets.find(x=>!x.done).done = true; const n = nextInGroup(T,g.a); out[k] += restAfter(T,k,n); k = n; } i = g.b; }
+    while (k>=0) { T[k].sets.find(x=>!x.done).done = true; const n = nextInGroup(T,g.a); out[k] += restAfter(T,k,n)||(n>=0&&n!==k?SWITCH:0); k = n; } for (let j=g.a+1; j<=g.b; j++) if (open(L[j])&&!L[j].sets.some(x=>x.done)) out[j] += SETUP; i = g.b; }
   return out;
 }
 const WARM = 75, workMin = (e,x) => isCa(e.id)?x?.r||e.cfg?.lo||20:40/60;
